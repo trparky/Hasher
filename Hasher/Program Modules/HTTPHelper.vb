@@ -220,6 +220,7 @@ Public Class HttpHelper
     Private lastException As Exception = Nothing
     Private boolRunDownloadStatusUpdatePluginInSeparateThread As Boolean = True
     Private downloadStatusUpdaterThread As Threading.Thread = Nothing
+    Private _stopDownloadStatusUpdater As Boolean = False
     Private _intDownloadThreadSleepTime As Integer = 1000
     Private intDownloadBufferSize As Integer = 8191 ' The default is 8192 bytes or 8 KBs.
 
@@ -781,12 +782,10 @@ Public Class HttpHelper
 
     Private Sub DownloadStatusUpdaterThreadSubroutine()
         Try
-beginAgain:
-            downloadStatusUpdater(downloadStatusDetails)
-            Threading.Thread.Sleep(_intDownloadThreadSleepTime)
-            GoTo beginAgain
-        Catch ex As Threading.ThreadAbortException
-            ' Does nothing
+While Not _stopDownloadStatusUpdater
+                downloadStatusUpdater(downloadStatusDetails)
+                Threading.Thread.Sleep(_intDownloadThreadSleepTime)
+            End While
         Catch ex2 As Reflection.TargetInvocationException
             ' Does nothing
         End Try
@@ -807,6 +806,7 @@ beginAgain:
                         .Priority = Threading.ThreadPriority.Lowest,
                         .Name = "HTTPHelper Class Download Status Updating Thread"
                     }
+                    _stopDownloadStatusUpdater = False
                     downloadStatusUpdaterThread.Start()
                 End If
             Else
@@ -818,7 +818,7 @@ beginAgain:
     Private Sub AbortDownloadStatusUpdaterThread()
         Try
             If downloadStatusUpdaterThread IsNot Nothing And boolRunDownloadStatusUpdatePluginInSeparateThread Then
-                downloadStatusUpdaterThread.Abort()
+                _stopDownloadStatusUpdater = True
                 downloadStatusUpdaterThread = Nothing
             End If
         Catch ex As Exception
@@ -1059,7 +1059,7 @@ beginAgain:
                 End While
 
                 If downloadStatusUpdaterThread IsNot Nothing And boolRunDownloadStatusUpdatePluginInSeparateThread Then
-                    downloadStatusUpdaterThread.Abort()
+                    _stopDownloadStatusUpdater = True
                     downloadStatusUpdaterThread = Nothing
                 End If
 

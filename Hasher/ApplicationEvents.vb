@@ -1,4 +1,4 @@
-﻿Imports CrashReporterDotNET
+Imports CrashReporterDotNET
 Imports Microsoft.VisualBasic.ApplicationServices
 
 Namespace My
@@ -37,7 +37,7 @@ Namespace My
                 If IO.File.Exists(strPathToConfigBackupFile) Then IO.File.Delete(strPathToConfigBackupFile)
             End If
 
-            AddHandler Windows.Forms.Application.ThreadException, Sub(exSender, args) SendReport(args.Exception, "I crashed!")
+            AddHandler Global.System.Windows.Forms.Application.ThreadException, Sub(exSender, args) SendReport(args.Exception, "I crashed!")
             AddHandler AppDomain.CurrentDomain.UnhandledException, Sub(exSender, args)
                                                                        SendReport(DirectCast(args.ExceptionObject, Exception), "I crashed!")
                                                                    End Sub
