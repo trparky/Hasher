@@ -1,8 +1,6 @@
-﻿Imports System.IO
-Imports System.Runtime.ConstrainedExecution
+Imports System.IO
 Imports System.Runtime.InteropServices
 Imports System.Security
-Imports System.Security.Permissions
 Imports Microsoft.Win32.SafeHandles
 
 Namespace FastDirectoryEnumerator
@@ -125,13 +123,11 @@ Namespace FastDirectoryEnumerator
 
         Private NotInheritable Class SafeFindHandle
             Inherits SafeHandleZeroOrMinusOneIsInvalid
-            <SecurityPermission(SecurityAction.LinkDemand, UnmanagedCode:=True)>
             Friend Sub New()
                 MyBase.New(True)
             End Sub
 
             <DllImport("kernel32.dll", CharSet:=CharSet.None, ExactSpelling:=False)>
-            <ReliabilityContract(Consistency.WillNotCorruptState, Cer.Success)>
             Private Shared Function FindClose(handle As IntPtr) As Boolean
             End Function
 
@@ -191,8 +187,6 @@ Namespace FastDirectoryEnumerator
                     If m_hndFindFile IsNot Nothing Then
                         retval = FindNextFile(m_hndFindFile, m_win_find_data)
                     Else
-                        Dim fileIOPermission As New FileIOPermission(FileIOPermissionAccess.PathDiscovery, m_path)
-                        fileIOPermission.Demand()
                         Dim searchPath As String = Path.Combine(m_path, m_filter)
                         m_hndFindFile = FindFirstFile(searchPath, m_win_find_data)
                         retval = Not m_hndFindFile.IsInvalid

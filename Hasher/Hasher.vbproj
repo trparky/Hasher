@@ -1,80 +1,20 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{CBCA2ED4-D73A-40F2-9BAB-1C1F1A5534A5}</ProjectGuid>
     <OutputType>WinExe</OutputType>
-    <StartupObject>Hasher.My.MyApplication</StartupObject>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
     <RootNamespace>Hasher</RootNamespace>
     <AssemblyName>Hasher</AssemblyName>
-    <FileAlignment>512</FileAlignment>
     <MyType>WindowsForms</MyType>
-    <TargetFrameworkVersion>v4.8.1</TargetFrameworkVersion>
-    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
-    <Deterministic>true</Deterministic>
-    <NuGetPackageImportStamp>
-    </NuGetPackageImportStamp>
-    <TargetFrameworkProfile />
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <DefineDebug>true</DefineDebug>
-    <DefineTrace>true</DefineTrace>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DocumentationFile>Hasher.xml</DocumentationFile>
-    <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022</NoWarn>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <DebugType>pdbonly</DebugType>
-    <DefineDebug>false</DefineDebug>
-    <DefineTrace>true</DefineTrace>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DocumentationFile>Hasher.xml</DocumentationFile>
-    <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022</NoWarn>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup>
-    <OptionExplicit>On</OptionExplicit>
-  </PropertyGroup>
-  <PropertyGroup>
-    <OptionCompare>Binary</OptionCompare>
-  </PropertyGroup>
-  <PropertyGroup>
-    <OptionStrict>Off</OptionStrict>
-  </PropertyGroup>
-  <PropertyGroup>
-    <OptionInfer>On</OptionInfer>
-  </PropertyGroup>
-  <PropertyGroup>
+    <StartupObject>Hasher.My.MyApplication</StartupObject>
     <ApplicationIcon>calculator.ico</ApplicationIcon>
+    <ApplicationManifest>My Project/app.manifest</ApplicationManifest>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <OptionStrict>Off</OptionStrict>
+    <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022,WFO1000,CA1416</NoWarn>
   </PropertyGroup>
-  <PropertyGroup>
-    <ApplicationManifest>My Project\app.manifest</ApplicationManifest>
-  </PropertyGroup>
-  <ItemGroup>
-    <Reference Include="PresentationCore, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL" />
-    <Reference Include="PresentationFramework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL" />
-    <Reference Include="mscorlib" />
-    <Reference Include="System" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Deployment" />
-    <Reference Include="System.Drawing" />
-    <Reference Include="System.IO.Compression" />
-    <Reference Include="System.Web" />
-    <Reference Include="System.Windows.Forms" />
-    <Reference Include="System.Xml" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="WindowsBase, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL" />
-  </ItemGroup>
   <ItemGroup>
     <Import Include="Microsoft.VisualBasic" />
     <Import Include="System" />
@@ -89,148 +29,7 @@
     <Import Include="System.Threading.Tasks" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="ApplicationEvents.vb" />
-    <Compile Include="Benchmark.Designer.vb">
-      <DependentUpon>Benchmark.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Benchmark.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Checksum Viewer.Designer.vb">
-      <DependentUpon>Checksum Viewer.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Checksum Viewer.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Exception Viewer.Designer.vb">
-      <DependentUpon>Exception Viewer.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Exception Viewer.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="GlobalSuppressions.vb" />
-    <Compile Include="OpenExplorer.Designer.vb">
-      <DependentUpon>OpenExplorer.vb</DependentUpon>
-    </Compile>
-    <Compile Include="OpenExplorer.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Program Modules\Check for Update.vb" />
-    <Compile Include="Checksum Difference.Designer.vb">
-      <DependentUpon>Checksum Difference.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Checksum Difference.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Program Modules\checksums.vb" />
-    <Compile Include="Program Modules\DataGridViewComparer.vb" />
-    <Compile Include="Program Modules\FastDirectoryEnumerator.vb" />
-    <Compile Include="Program Modules\FileAssociation.vb" />
-    <Compile Include="Form1.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Form1.Designer.vb">
-      <DependentUpon>Form1.vb</DependentUpon>
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="progressForm.Designer.vb">
-      <DependentUpon>progressForm.vb</DependentUpon>
-    </Compile>
-    <Compile Include="progressForm.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Program Modules\Globals.vb" />
-    <Compile Include="Program Modules\HTTPHelper.vb" />
-    <Compile Include="My Project\AssemblyInfo.vb" />
-    <Compile Include="My Project\Application.Designer.vb">
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Application.myapp</DependentUpon>
-      <DesignTime>True</DesignTime>
-    </Compile>
-    <Compile Include="My Project\Resources.Designer.vb">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>Resources.resx</DependentUpon>
-    </Compile>
-    <Compile Include="My Project\Settings.Designer.vb">
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Settings.settings</DependentUpon>
-      <DesignTimeSharedInput>True</DesignTimeSharedInput>
-    </Compile>
-    <Compile Include="Program Modules\myListViewItem.vb" />
-    <Compile Include="Program Modules\NativeMethod.vb" />
-    <Compile Include="Program Modules\SaveAppSettings.vb" />
-    <Compile Include="Program Modules\Search for Process and Kill it.vb" />
-    <Compile Include="Program Modules\StringExtensions.vb" />
+    <PackageReference Include="CrashReporter.NET.Official" Version="1.6.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Benchmark.resx">
-      <DependentUpon>Benchmark.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Checksum Difference.resx">
-      <DependentUpon>Checksum Difference.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Checksum Viewer.resx">
-      <DependentUpon>Checksum Viewer.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Exception Viewer.resx">
-      <DependentUpon>Exception Viewer.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Form1.resx">
-      <DependentUpon>Form1.vb</DependentUpon>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Include="My Project\Resources.resx">
-      <Generator>VbMyResourcesResXFileCodeGenerator</Generator>
-      <LastGenOutput>Resources.Designer.vb</LastGenOutput>
-      <CustomToolNamespace>My.Resources</CustomToolNamespace>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Include="OpenExplorer.resx">
-      <DependentUpon>OpenExplorer.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="progressForm.resx">
-      <DependentUpon>progressForm.vb</DependentUpon>
-    </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="..\.editorconfig">
-      <Link>.editorconfig</Link>
-    </None>
-    <None Include="My Project\app.manifest" />
-    <None Include="My Project\Application.myapp">
-      <Generator>MyApplicationCodeGenerator</Generator>
-      <LastGenOutput>Application.Designer.vb</LastGenOutput>
-    </None>
-    <None Include="My Project\Settings.settings">
-      <Generator>SettingsSingleFileGenerator</Generator>
-      <CustomToolNamespace>My</CustomToolNamespace>
-      <LastGenOutput>Settings.Designer.vb</LastGenOutput>
-    </None>
-    <None Include="App.config" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\folder_explore.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <Content Include="calculator.ico" />
-    <None Include="Resources\load.png" />
-    <None Include="Resources\save.png" />
-    <None Include="Resources\UAC.png" />
-    <None Include="Resources\bad check.png" />
-    <None Include="Resources\good check.png" />
-    <None Include="Resources\green_dollar.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="CrashReporter.NET.Official">
-      <Version>1.6.0</Version>
-    </PackageReference>
-    <PackageReference Include="Newtonsoft.Json">
-      <Version>13.0.4</Version>
-    </PackageReference>
-    <PackageReference Include="System.Buffers">
-      <Version>4.6.1</Version>
-    </PackageReference>
-  </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
 </Project>

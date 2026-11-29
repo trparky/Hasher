@@ -1,27 +1,18 @@
-## Building from Source
+## Building from source
 
-### Prerequisites
-Install dependencies using winget:
+Hasher is a Windows Forms application targeting .NET 10 on Windows 10 version 2004 or later.
+
+Install the .NET 10 SDK and the .NET desktop development workload in Visual Studio with the .NET desktop development workload. Then, from the repository root, run:
+
 ```powershell
-winget install -e --id Git.Git
-winget install -e --id Microsoft.NuGet
-winget install -e --id Microsoft.VisualStudio.2022.BuildTools --override "--quiet --wait --add Microsoft.VisualStudio.Workload.MSBuildTools --add Microsoft.VisualStudio.Workload.NetDesktopBuildTools --includeRecommended"
-winget install -e --id Microsoft.DotNet.Framework.DeveloperPack_4 --version 4.8.1
+dotnet restore '.\Hasher.sln'
+dotnet build '.\Hasher.sln' --configuration Release
 ```
 
-### Clone the Repository
+To create a self-contained Windows x64 release that does not require users to install .NET separately:
+
 ```powershell
-git clone https://github.com/trparky/Hasher.git
-cd .\Hasher\
+dotnet publish '.\Hasher\Hasher.vbproj' --configuration Release --runtime win-x64 --self-contained true --output '.\publish'
 ```
 
-### Restore Required Packages
-```powershell
-nuget restore ".\Hasher.sln"
-```
-
-### Compile Time
-```powershell
-& "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\MSBuild.exe" ".\Hasher.sln" /t:Rebuild /p:Configuration=Debug
-& "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\MSBuild.exe" ".\Hasher.sln" /t:Rebuild /p:Configuration=Release
-```
+Zip all files in `publish` for distribution. Test hashing, Explorer file associations, settings, update checks, and crash reporting on Windows before release. The CrashReporter.NET package targets .NET Framework and still emits a compatibility warning; its runtime behavior needs validation on .NET 10.
