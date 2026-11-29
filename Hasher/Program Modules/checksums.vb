@@ -34,17 +34,17 @@ Public Class Checksums
         Dim hashEngine As HashAlgorithm
 
         If hashType = HashAlgorithmName.MD5 Then
-            hashEngine = New MD5Cng()
+            hashEngine = MD5.Create()
         ElseIf hashType = HashAlgorithmName.SHA1 Then
-            hashEngine = New SHA1Cng()
+            hashEngine = SHA1.Create()
         ElseIf hashType = HashAlgorithmName.SHA256 Then
-            hashEngine = New SHA256Cng()
+            hashEngine = SHA256.Create()
         ElseIf hashType = HashAlgorithmName.SHA384 Then
-            hashEngine = New SHA384Cng()
+            hashEngine = SHA384.Create()
         ElseIf hashType = HashAlgorithmName.SHA512 Then
-            hashEngine = New SHA512Cng()
+            hashEngine = SHA512.Create()
         Else
-            hashEngine = New SHA256Cng()
+            hashEngine = SHA256.Create()
         End If
 
         ' Open file for reading

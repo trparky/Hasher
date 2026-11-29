@@ -1,4 +1,4 @@
-﻿Imports System.Buffers
+Imports System.Buffers
 Imports System.ComponentModel
 Imports System.IO.Pipes
 Imports System.Reflection
@@ -55,9 +55,9 @@ Public Class Form1
     Private Const TabNumberCompareFileAgainstKnownHashTab As Integer = 5
     Private Const TabNumberSettingsTab As Integer = 6
 
-    Private ReadOnly hashLineParser As New Text.RegularExpressions.Regex("(?<checksum>[0-9a-f]{32,128}) \*?(?<filename>.+)", System.Text.RegularExpressions.RegexOptions.Compiled + System.Text.RegularExpressions.RegexOptions.IgnoreCase)
-    Private ReadOnly PFSenseHashLineParser As New Text.RegularExpressions.Regex("SHA256 \((?<filename>.+)\) = (?<checksum>.+)", System.Text.RegularExpressions.RegexOptions.Compiled + System.Text.RegularExpressions.RegexOptions.IgnoreCase)
-    Private ReadOnly HashFileWithNoFilename As New Text.RegularExpressions.Regex("(?<checksum>[0-9a-f]{32,128})", System.Text.RegularExpressions.RegexOptions.Compiled + System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+    Private ReadOnly hashLineParser As New System.Text.RegularExpressions.Regex("(?<checksum>[0-9a-f]{32,128}) \*?(?<filename>.+)", System.Text.RegularExpressions.RegexOptions.Compiled + System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+    Private ReadOnly PFSenseHashLineParser As New System.Text.RegularExpressions.Regex("SHA256 \((?<filename>.+)\) = (?<checksum>.+)", System.Text.RegularExpressions.RegexOptions.Compiled + System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+    Private ReadOnly HashFileWithNoFilename As New System.Text.RegularExpressions.Regex("(?<checksum>[0-9a-f]{32,128})", System.Text.RegularExpressions.RegexOptions.Compiled + System.Text.RegularExpressions.RegexOptions.IgnoreCase)
 
     Private Function FindFileInListFilesList(strFileName As String) As Boolean
         Return listFiles.Rows.Cast(Of MyDataGridViewRow).Where(Function(item As MyDataGridViewRow) item.FileName.Trim.Equals(strFileName.Trim, StringComparison.OrdinalIgnoreCase)).Any()
@@ -566,7 +566,7 @@ Public Class Form1
     Private Function StrGetIndividualHashesInStringFormat(strPathOfChecksumFile As String) As String
         Dim strDirectoryName As String = New IO.FileInfo(strPathOfChecksumFile).DirectoryName
         Dim folderOfChecksumFile As String = If(strDirectoryName.Length = 3, strDirectoryName, $"{strDirectoryName}\")
-        Dim stringBuilder As New Text.StringBuilder()
+        Dim stringBuilder As New System.Text.StringBuilder()
         Dim strFile As String
 
         AddHashFileHeader(stringBuilder, listFiles.Rows.Count)
@@ -584,7 +584,7 @@ Public Class Form1
     End Function
 
     Private Function StrGetIndividualHashesInStringFormat() As String
-        Dim stringBuilder As New Text.StringBuilder()
+        Dim stringBuilder As New System.Text.StringBuilder()
 
         AddHashFileHeader(stringBuilder, listFiles.Rows.Count)
 
@@ -598,7 +598,7 @@ Public Class Form1
         Return stringBuilder.ToString()
     End Function
 
-    Private Sub AddEndOfHashLines(ByRef stringBuilder As Text.StringBuilder)
+    Private Sub AddEndOfHashLines(ByRef stringBuilder As System.Text.StringBuilder)
         stringBuilder.AppendLine("'")
         stringBuilder.AppendLine("' End of hash data.")
         stringBuilder.AppendLine("'")
@@ -1296,12 +1296,12 @@ Public Class Form1
         Return MyDataGridRow
     End Function
 
-    Private Function IsRegexMatch(regex As Text.RegularExpressions.Regex, strHashLine As String, ByRef match As Text.RegularExpressions.Match) As Boolean
+    Private Function IsRegexMatch(regex As System.Text.RegularExpressions.Regex, strHashLine As String, ByRef match As System.Text.RegularExpressions.Match) As Boolean
         match = regex.Match(strHashLine)
         Return match.Success
     End Function
 
-    Private Function IsRegexMatch(regex As Text.RegularExpressions.Regex, strHashLine As String) As Boolean
+    Private Function IsRegexMatch(regex As System.Text.RegularExpressions.Regex, strHashLine As String) As Boolean
         Return regex.Match(strHashLine).Success
     End Function
 
@@ -1401,7 +1401,7 @@ Public Class Form1
                                                                                                  End Sub, lblVerifyHashStatus)
 
                                                                                         If Not String.IsNullOrEmpty(strLineInFile2) Then
-                                                                                            Dim regExMatchObject As Text.RegularExpressions.Match = Nothing
+                                                                                            Dim regExMatchObject As System.Text.RegularExpressions.Match = Nothing
 
                                                                                             If IsRegexMatch(hashLineParser, strLineInFile2, regExMatchObject) OrElse IsRegexMatch(PFSenseHashLineParser, strLineInFile2, regExMatchObject) OrElse IsRegexMatch(HashFileWithNoFilename, strLineInFile2, regExMatchObject) Then
                                                                                                 If IsRegexMatch(PFSenseHashLineParser, strLineInFile2) Then
@@ -1583,7 +1583,7 @@ Public Class Form1
                                                         Text = strWindowTitle
                                                         verifyHashesListFiles.Size = New Size(verifyHashesListFiles.Size.Width, verifyHashesListFiles.Size.Height + 72)
 
-                                                        Dim sbMessageBoxText As New Text.StringBuilder
+                                                        Dim sbMessageBoxText As New System.Text.StringBuilder
 
                                                         If longFilesThatWereNotFound = 0 And longFilesThatDidNotPassVerification = 0 Then
                                                             If longFilesThatPassedVerification = longTotalFiles Then
@@ -1772,7 +1772,7 @@ Public Class Form1
     End Sub
 
     Private Sub BtnCopyTextHashResultsToClipboard_Click(sender As Object, e As EventArgs) Handles btnCopyTextHashResultsToClipboard.Click
-        Dim strHash As New Text.StringBuilder
+        Dim strHash As New System.Text.StringBuilder
         strHash.AppendLine($"MD5: {If(chkDisplayHashesInUpperCase.Checked, GetHashOfString(txtTextToHash.Text, HashAlgorithmName.MD5).ToUpper, GetHashOfString(txtTextToHash.Text, HashAlgorithmName.MD5).ToLower)}")
         strHash.AppendLine($"SHA1/SHA160: {If(chkDisplayHashesInUpperCase.Checked, GetHashOfString(txtTextToHash.Text, HashAlgorithmName.SHA1).ToUpper, GetHashOfString(txtTextToHash.Text, HashAlgorithmName.SHA1).ToLower)}")
         strHash.AppendLine($"SHA256: {If(chkDisplayHashesInUpperCase.Checked, GetHashOfString(txtTextToHash.Text, HashAlgorithmName.SHA256).ToUpper, GetHashOfString(txtTextToHash.Text, HashAlgorithmName.SHA256).ToLower)}")
@@ -1848,7 +1848,7 @@ Public Class Form1
         End If
     End Sub
 
-    Private Sub AddHashFileHeader(ByRef stringBuilder As Text.StringBuilder, intFileCount As Integer)
+    Private Sub AddHashFileHeader(ByRef stringBuilder As System.Text.StringBuilder, intFileCount As Integer)
         stringBuilder.AppendLine("'")
         stringBuilder.AppendLine($"' Hash file generated by Hasher, version {checkForUpdates.strDisplayVersionString}. Written by Thomas Parkison.")
         stringBuilder.AppendLine("' Web Site: https://www.toms-world.org/blog/hasher")
@@ -1895,7 +1895,7 @@ Public Class Form1
         Dim File2FileInfo As New IO.FileInfo(txtFile2.Text)
 
         If File1FileInfo.Length <> File2FileInfo.Length And Not ChkComputeHashesOnCompareFilesTabEvenWithDifferentFileSizes.Checked Then
-            Dim stringBuilder As New Text.StringBuilder
+            Dim stringBuilder As New System.Text.StringBuilder
             stringBuilder.AppendLine("Both files are different file sizes, so we're going to assume that they're different. OK?")
             stringBuilder.AppendLine()
             stringBuilder.AppendLine($"File #1 Size: {FileSizeToHumanSize(File1FileInfo.Length)}")
@@ -2293,14 +2293,14 @@ Public Class Form1
     End Sub
 
     Private Function GetSHA160HashOfString(inputString As String) As String
-        Using sha256Engine As HashAlgorithm = New SHA1CryptoServiceProvider
+        Using sha256Engine As HashAlgorithm = SHA1.Create()
             Dim byteOutput As Byte() = sha256Engine.ComputeHash(System.Text.Encoding.UTF8.GetBytes(inputString))
             Return BitConverter.ToString(byteOutput).ToLower().Replace("-", "")
         End Using
     End Function
 
     Private Function GetSHA256HashOfString(inputString As String) As String
-        Using sha256Engine As HashAlgorithm = New SHA256CryptoServiceProvider
+        Using sha256Engine As HashAlgorithm = SHA256.Create()
             Dim byteOutput As Byte() = sha256Engine.ComputeHash(System.Text.Encoding.UTF8.GetBytes(inputString))
             Return BitConverter.ToString(byteOutput).ToLower().Replace("-", "")
         End Using
@@ -2310,17 +2310,17 @@ Public Class Form1
         Dim hashEngine As HashAlgorithm
 
         If hashType = HashAlgorithmName.MD5 Then
-            hashEngine = New MD5Cng()
+            hashEngine = MD5.Create()
         ElseIf hashType = HashAlgorithmName.SHA1 Then
-            hashEngine = New SHA1Cng()
+            hashEngine = SHA1.Create()
         ElseIf hashType = HashAlgorithmName.SHA256 Then
-            hashEngine = New SHA256Cng()
+            hashEngine = SHA256.Create()
         ElseIf hashType = HashAlgorithmName.SHA384 Then
-            hashEngine = New SHA384Cng()
+            hashEngine = SHA384.Create()
         ElseIf hashType = HashAlgorithmName.SHA512 Then
-            hashEngine = New SHA512Cng()
+            hashEngine = SHA512.Create()
         Else
-            hashEngine = New SHA256Cng()
+            hashEngine = SHA256.Create()
         End If
 
         Dim byteArray As Byte() = System.Text.Encoding.UTF8.GetBytes(inputString)
@@ -2810,7 +2810,7 @@ Public Class Form1
 
     Private Sub ViewChecksumDifferenceToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles ViewChecksumDifferenceToolStripMenuItem.Click
         Dim selectedItem As MyDataGridViewRow = verifyHashesListFiles.SelectedRows(0)
-        Dim stringBuilder As New Text.StringBuilder()
+        Dim stringBuilder As New System.Text.StringBuilder()
 
         stringBuilder.AppendLine("Hash/Checksum Contained in Checksum File")
         With selectedItem.Hash
@@ -3029,7 +3029,7 @@ Public Class Form1
                                                         Text = strWindowTitle
                                                         verifyHashesListFiles.Size = New Size(verifyHashesListFiles.Size.Width, verifyHashesListFiles.Size.Height + 72)
 
-                                                        Dim sbMessageBoxText As New Text.StringBuilder
+                                                        Dim sbMessageBoxText As New System.Text.StringBuilder
                                                         Dim intFilesThatDidNotPassVerification As Integer = 0
 
                                                         If intFilesNotFound = 0 Then
