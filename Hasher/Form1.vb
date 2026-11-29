@@ -1308,7 +1308,7 @@ Public Class Form1
     Private Sub ProcessExistingHashFile(strPathToChecksumFile As String)
         strLastHashFileLoaded = strPathToChecksumFile
         lblVerifyFileNameLabel.Text = $"File Name: {strPathToChecksumFile}"
-        verifyHashesListFiles.Size = New Size(verifyHashesListFiles.Size.Width, verifyHashesListFiles.Size.Height - 72)
+        verifyHashesListFiles.Size = New Size(verifyHashesListFiles.Size.Width, verifyHashesListFiles.Size.Height - 80)
 
         Dim checksumType As HashAlgorithmName
         Dim checksumFileInfo As New IO.FileInfo(strPathToChecksumFile)
