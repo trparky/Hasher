@@ -852,7 +852,7 @@ Public Class Form1
         My.Settings.verifyListFilesColumnOrder = SaveColumnOrders(verifyHashesListFiles.Columns)
     End Sub
 
-    Private Sub Form1_Closing(sender As Object, e As CancelEventArgs) Handles Me.Closing
+    Private Sub Form1_FormClosing(sender As Object, e As CancelEventArgs) Handles Me.FormClosing
         CallSaveColumnOrders()
     End Sub
 
