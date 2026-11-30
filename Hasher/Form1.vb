@@ -311,6 +311,7 @@ Public Class Form1
         lblIndividualFilesStatusProcessingFile.Visible = True
         intCurrentlyActiveTab = TabNumberHashIndividualFilesTab
 
+        Dim intNumberOfItemsWithoutHash As Integer = listFiles.Rows.Cast(Of DataGridViewRow).Where(Function(item As DataGridViewRow) item.Cells(2).Value.Equals(strWaitingToBeProcessed)).Count
         Dim longErroredFiles As Long = 0
         Dim itemOnGUI As MyDataGridViewRow = Nothing
         Dim currentItem As MyDataGridViewRow = Nothing
@@ -416,9 +417,9 @@ Public Class Form1
                                                    If String.IsNullOrWhiteSpace(myItem.Hash) And IO.File.Exists(myItem.FileName) Then
                                                        MyInvoke(Sub()
                                                                     item.Cells(3).Value = strCurrentlyBeingProcessed
-                                                                    fileCountPercentage = index / listFiles.Rows.Count * 100
+                                                                    fileCountPercentage = index / intNumberOfItemsWithoutHash * 100
                                                                     lblProcessingFile.Text = $"Now processing file ""{New IO.FileInfo(myItem.FileName).Name}""."
-                                                                    lblIndividualFilesStatusProcessingFile.Text = GenerateProcessingFileString(index, listFiles.Rows.Count)
+                                                                    lblIndividualFilesStatusProcessingFile.Text = GenerateProcessingFileString(index, intNumberOfItemsWithoutHash)
 
                                                                     UpdateDataGridViewRow(itemOnGUI, item, False)
                                                                 End Sub, listFiles)
@@ -488,7 +489,7 @@ Public Class Form1
                                                             If currentItem IsNot Nothing Then currentItem.Cells(2).Value = strWaitingToBeProcessed
                                                             UpdateDataGridViewRow(itemOnGUI, currentItem, False)
 
-                                                            Dim intNumberOfItemsWithoutHash As Integer = listFiles.Rows.Cast(Of MyDataGridViewRow).Where(Function(item As MyDataGridViewRow) String.IsNullOrWhiteSpace(item.Hash)).Count
+                                                            intNumberOfItemsWithoutHash = listFiles.Rows.Cast(Of MyDataGridViewRow).Where(Function(item As MyDataGridViewRow) String.IsNullOrWhiteSpace(item.Hash)).Count
                                                             btnComputeHash.Enabled = intNumberOfItemsWithoutHash > 0
                                                         End If
 
