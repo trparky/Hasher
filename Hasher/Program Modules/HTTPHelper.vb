@@ -1,4 +1,4 @@
-﻿Imports System.IO
+Imports System.IO
 Imports System.Security.Cryptography
 
 Public Class FormFile
@@ -835,13 +835,13 @@ While Not _stopDownloadStatusUpdater
     ''' <exception cref="SslErrorException">If this function throws an sslErrorException, an error occurred while negotiating an SSL connection.</exception>
     ''' <exception cref="DnsLookupError">If this function throws a dnsLookupError exception it means that the domain name wasn't able to be resolved properly.</exception>
     Public Function GetRemoteFileStats(fileDownloadURL As String, ByRef RemoteFileStats As RemoteFileStats, Optional throwExceptionIfError As Boolean = True) As Boolean
-        Dim httpWebRequest As Net.HttpWebRequest = Nothing
+        Dim httpWebRequest As ModernHttpRequest = Nothing
 
         Try
             If urlPreProcessor IsNot Nothing Then fileDownloadURL = urlPreProcessor(fileDownloadURL)
             lastAccessedURL = fileDownloadURL
 
-            httpWebRequest = DirectCast(Net.WebRequest.Create(fileDownloadURL), Net.HttpWebRequest)
+            httpWebRequest = New ModernHttpRequest(fileDownloadURL)
             httpWebRequest.Method = "HEAD"
 
             ConfigureProxy(httpWebRequest)
@@ -907,7 +907,7 @@ While Not _stopDownloadStatusUpdater
     ''' <exception cref="SslErrorException">If this function throws an sslErrorException, an error occurred while negotiating an SSL connection.</exception>
     ''' <exception cref="DnsLookupError">If this function throws a dnsLookupError exception it means that the domain name wasn't able to be resolved properly.</exception>
     Public Function DownloadFile(fileDownloadURL As String, ByRef memStream As MemoryStream, Optional throwExceptionIfError As Boolean = True) As Boolean
-        Dim httpWebRequest As Net.HttpWebRequest = Nothing
+        Dim httpWebRequest As ModernHttpRequest = Nothing
         currentFileSize = 0
         Dim amountDownloaded As Double
 
@@ -918,12 +918,12 @@ While Not _stopDownloadStatusUpdater
             ' We create a new data buffer to hold the stream of data from the web server.
             Dim dataBuffer As Byte() = New Byte(intDownloadBufferSize) {}
 
-            httpWebRequest = DirectCast(Net.WebRequest.Create(fileDownloadURL), Net.HttpWebRequest)
+            httpWebRequest = New ModernHttpRequest(fileDownloadURL)
 
             ConfigureProxy(httpWebRequest)
             AddParametersToWebRequest(httpWebRequest)
 
-            Dim webResponse As Net.WebResponse = httpWebRequest.GetResponse() ' We now get the web response.
+            Using webResponse As Net.WebResponse = httpWebRequest.GetResponse() ' We now get the web response.
             CaptureSSLInfo(fileDownloadURL, httpWebRequest)
 
             ' Gets the size of the remote file on the web server.
@@ -953,6 +953,7 @@ While Not _stopDownloadStatusUpdater
             ' memory and into whatever stream the user wants to write the data out to. If this isn't done and the user executes the CopyTo() function
             ' on the IO.MemoryStream Object the user will have nothing written out because the IO.MemoryStream will be at the end of the stream.
             memStream.Position = 0
+            End Using
 
             AbortDownloadStatusUpdaterThread()
 
@@ -1008,8 +1009,8 @@ While Not _stopDownloadStatusUpdater
     ''' <exception cref="SslErrorException">If this function throws an sslErrorException, an error occurred while negotiating an SSL connection.</exception>
     ''' <exception cref="DnsLookupError">If this function throws a dnsLookupError exception it means that the domain name wasn't able to be resolved properly.</exception>
     Public Function DownloadFile(fileDownloadURL As String, localFileName As String, throwExceptionIfLocalFileExists As Boolean, Optional throwExceptionIfError As Boolean = True) As Boolean
-        Using fileWriteStream As New FileStream(localFileName, FileMode.Create)
-            Dim httpWebRequest As Net.HttpWebRequest = Nothing
+        Dim fileWriteStream As FileStream = Nothing
+            Dim httpWebRequest As ModernHttpRequest = Nothing
             currentFileSize = 0
             Dim amountDownloaded As Double
 
@@ -1026,15 +1027,17 @@ While Not _stopDownloadStatusUpdater
                     End If
                 End If
 
+                fileWriteStream = New FileStream(localFileName, FileMode.CreateNew, FileAccess.Write)
+
                 ' We create a new data buffer to hold the stream of data from the web server.
                 Dim dataBuffer As Byte() = New Byte(intDownloadBufferSize) {}
 
-                httpWebRequest = DirectCast(Net.WebRequest.Create(fileDownloadURL), Net.HttpWebRequest)
+                httpWebRequest = New ModernHttpRequest(fileDownloadURL)
 
                 ConfigureProxy(httpWebRequest)
                 AddParametersToWebRequest(httpWebRequest)
 
-                Dim webResponse As Net.WebResponse = httpWebRequest.GetResponse() ' We now get the web response.
+                Using webResponse As Net.WebResponse = httpWebRequest.GetResponse() ' We now get the web response.
                 CaptureSSLInfo(fileDownloadURL, httpWebRequest)
 
                 ' Gets the size of the remote file on the web server.
@@ -1057,6 +1060,8 @@ While Not _stopDownloadStatusUpdater
 
                     lngBytesReadFromInternet = responseStream.Read(dataBuffer, 0, dataBuffer.Length) ' Reads more data into our data buffer.
                 End While
+
+                End Using
 
                 If downloadStatusUpdaterThread IsNot Nothing And boolRunDownloadStatusUpdatePluginInSeparateThread Then
                     _stopDownloadStatusUpdater = True
@@ -1102,8 +1107,9 @@ While Not _stopDownloadStatusUpdater
                 End If
 
                 Return False
+            Finally
+                fileWriteStream?.Dispose()
             End Try
-        End Using
     End Function
 
     ''' <summary>Performs an HTTP Request for data from a web server.</summary>
@@ -1120,7 +1126,7 @@ While Not _stopDownloadStatusUpdater
     ''' <param name="shortRangeTo">This controls how much data is downloaded from the server.</param>
     ''' <param name="shortRangeFrom">This controls how much data is downloaded from the server.</param>
     Public Function GetWebData(url As String, ByRef httpResponseText As String, shortRangeFrom As Short, shortRangeTo As Short, Optional throwExceptionIfError As Boolean = True) As Boolean
-        Dim httpWebRequest As Net.HttpWebRequest = Nothing
+        Dim httpWebRequest As ModernHttpRequest = Nothing
 
         Try
             If urlPreProcessor IsNot Nothing Then url = urlPreProcessor(url)
@@ -1128,7 +1134,7 @@ While Not _stopDownloadStatusUpdater
 
             If getData.Count <> 0 Then url &= $"?{GetGETDataString()}"
 
-            httpWebRequest = DirectCast(Net.WebRequest.Create(url), Net.HttpWebRequest)
+            httpWebRequest = New ModernHttpRequest(url)
             httpWebRequest.AddRange(shortRangeFrom, shortRangeTo)
 
             ConfigureProxy(httpWebRequest)
@@ -1197,7 +1203,7 @@ While Not _stopDownloadStatusUpdater
     ''' <example>httpPostObject.getWebData("http://www.myserver.com/mywebpage", httpResponseText)</example>
     ''' <param name="throwExceptionIfError">Normally True. If True this function will throw an exception if an error occurs. If set to False, the function simply returns False if an error occurs; this is a much more simpler way to handle errors.</param>
     Public Function GetWebData(url As String, ByRef httpResponseText As String, Optional throwExceptionIfError As Boolean = True) As Boolean
-        Dim httpWebRequest As Net.HttpWebRequest = Nothing
+        Dim httpWebRequest As ModernHttpRequest = Nothing
 
         Try
             If urlPreProcessor IsNot Nothing Then url = urlPreProcessor(url)
@@ -1205,7 +1211,7 @@ While Not _stopDownloadStatusUpdater
 
             If getData.Count <> 0 Then url &= $"?{GetGETDataString()}"
 
-            httpWebRequest = DirectCast(Net.WebRequest.Create(url), Net.HttpWebRequest)
+            httpWebRequest = New ModernHttpRequest(url)
 
             ConfigureProxy(httpWebRequest)
             AddParametersToWebRequest(httpWebRequest)
@@ -1274,7 +1280,7 @@ While Not _stopDownloadStatusUpdater
     ''' <example>httpPostObject.uploadData("http://www.myserver.com/myscript", httpResponseText)</example>
     ''' <param name="throwExceptionIfError">Normally True. If True this function will throw an exception if an error occurs. If set to False, the function simply returns False if an error occurs; this is a much more simpler way to handle errors.</param>
     Public Function UploadData(url As String, ByRef httpResponseText As String, Optional throwExceptionIfError As Boolean = False) As Boolean
-        Dim httpWebRequest As Net.HttpWebRequest = Nothing
+        Dim httpWebRequest As ModernHttpRequest = Nothing
 
         Try
             If urlPreProcessor IsNot Nothing Then url = urlPreProcessor(url)
@@ -1289,7 +1295,7 @@ While Not _stopDownloadStatusUpdater
             Dim boundary As String = $"---------------------------{Now.Ticks:x}"
             Dim boundaryBytes As Byte() = Text.Encoding.ASCII.GetBytes($"{Convert.ToString($"{strCRLF}--")}{boundary}{strCRLF}")
 
-            httpWebRequest = DirectCast(Net.WebRequest.Create(url), Net.HttpWebRequest)
+            httpWebRequest = New ModernHttpRequest(url)
 
             ConfigureProxy(httpWebRequest)
             AddParametersToWebRequest(httpWebRequest)
@@ -1386,15 +1392,15 @@ While Not _stopDownloadStatusUpdater
         End Try
     End Function
 
-    Private Sub CaptureSSLInfo(url As String, ByRef httpWebRequest As Net.HttpWebRequest)
-        If httpWebRequest.ServicePoint.Certificate Is Nothing Then
+    Private Sub CaptureSSLInfo(url As String, ByRef httpWebRequest As ModernHttpRequest)
+        If httpWebRequest.CapturedCertificate Is Nothing Then
             sslCertificate = Nothing
         Else
-            sslCertificate = If(url.StartsWith("https://", StringComparison.OrdinalIgnoreCase), New X509Certificates.X509Certificate2(httpWebRequest.ServicePoint.Certificate), Nothing)
+            sslCertificate = If(url.StartsWith("https://", StringComparison.OrdinalIgnoreCase), httpWebRequest.CapturedCertificate, Nothing)
         End If
     End Sub
 
-    Private Sub AddPostDataToWebRequest(ByRef httpWebRequest As Net.HttpWebRequest)
+    Private Sub AddPostDataToWebRequest(ByRef httpWebRequest As ModernHttpRequest)
         If postData.Count = 0 Then
             httpWebRequest.Method = "GET"
         Else
@@ -1409,7 +1415,7 @@ While Not _stopDownloadStatusUpdater
         End If
     End Sub
 
-    Private Sub AddParametersToWebRequest(ByRef httpWebRequest As Net.HttpWebRequest)
+    Private Sub AddParametersToWebRequest(ByRef httpWebRequest As ModernHttpRequest)
         If credentials IsNot Nothing Then
             httpWebRequest.PreAuthenticate = True
             AddHTTPHeader("Authorization", $"Basic {Convert.ToBase64String(Text.Encoding.Default.GetBytes($"{credentials.StrUser}:{credentials.StrPasswordInput}"))}")
@@ -1430,7 +1436,7 @@ While Not _stopDownloadStatusUpdater
         httpWebRequest.KeepAlive = True
     End Sub
 
-    Private Sub GetCookies(ByRef httpWebRequest As Net.HttpWebRequest)
+    Private Sub GetCookies(ByRef httpWebRequest As ModernHttpRequest)
         Dim cookieContainer As New Net.CookieContainer
         For Each entry As KeyValuePair(Of String, CookieDetails) In httpCookies
             cookieContainer.Add(New Net.Cookie(entry.Key, entry.Value.CookieData, entry.Value.cookiePath, entry.Value.cookieDomain))
@@ -1438,18 +1444,18 @@ While Not _stopDownloadStatusUpdater
         httpWebRequest.CookieContainer = cookieContainer
     End Sub
 
-    Private Sub GetHeaders(ByRef httpWebRequest As Net.HttpWebRequest)
+    Private Sub GetHeaders(ByRef httpWebRequest As ModernHttpRequest)
         For Each entry As KeyValuePair(Of String, String) In additionalHTTPHeaders
             httpWebRequest.Headers(entry.Key) = entry.Value
         Next
     End Sub
 
-    Private Sub ConfigureProxy(ByRef httpWebRequest As Net.HttpWebRequest)
+    Private Sub ConfigureProxy(ByRef httpWebRequest As ModernHttpRequest)
         If boolUseProxy Then
             If boolUseSystemProxy Then
-                httpWebRequest.Proxy = Net.WebRequest.GetSystemWebProxy()
+                httpWebRequest.Proxy = Net.Http.HttpClient.DefaultProxy
             Else
-                httpWebRequest.Proxy = If(customProxy, Net.WebRequest.GetSystemWebProxy())
+                httpWebRequest.Proxy = If(customProxy, Net.Http.HttpClient.DefaultProxy)
             End If
         End If
     End Sub
@@ -1486,7 +1492,7 @@ While Not _stopDownloadStatusUpdater
     End Function
 
     Private Function HandleWebExceptionProtocolError(url As String, ex As Net.WebException) As HttpProtocolException
-        Dim httpErrorResponse As Net.HttpWebResponse = TryCast(ex.Response, Net.HttpWebResponse)
+        Dim httpErrorResponse As ModernHttpResponse = TryCast(ex.Response, ModernHttpResponse)
 
         If httpErrorResponse IsNot Nothing Then
             If httpErrorResponse.StatusCode = Net.HttpStatusCode.InternalServerError Then
@@ -1506,6 +1512,7 @@ While Not _stopDownloadStatusUpdater
             lastException = New HttpProtocolException($"HTTP Protocol Error while accessing {url}", ex)
         End If
 
+        httpErrorResponse?.Dispose()
         Return CType(lastException, HttpProtocolException)
     End Function
 
