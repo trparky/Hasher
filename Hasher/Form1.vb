@@ -2708,24 +2708,24 @@ Public Class Form1
                                                        End If
                                                    Next
 
-                                                   If checksumType = HashAlgorithmName.MD5 Then
-                                                       colChecksum.HeaderText = strColumnTitleChecksumMD5
-                                                       radioMD5.Checked = True
-                                                   ElseIf checksumType = HashAlgorithmName.SHA1 Then
-                                                       colChecksum.HeaderText = strColumnTitleChecksumSHA160
-                                                       radioSHA1.Checked = True
-                                                   ElseIf checksumType = HashAlgorithmName.SHA256 Then
-                                                       colChecksum.HeaderText = strColumnTitleChecksumSHA256
-                                                       radioSHA256.Checked = True
-                                                   ElseIf checksumType = HashAlgorithmName.SHA384 Then
-                                                       colChecksum.HeaderText = strColumnTitleChecksumSHA384
-                                                       radioSHA384.Checked = True
-                                                   ElseIf checksumType = HashAlgorithmName.SHA512 Then
-                                                       colChecksum.HeaderText = strColumnTitleChecksumSHA512
-                                                       radioSHA512.Checked = True
-                                                   End If
-
                                                    MyInvoke(Sub()
+                                                                If checksumType = HashAlgorithmName.MD5 Then
+                                                                    colChecksum.HeaderText = strColumnTitleChecksumMD5
+                                                                    radioMD5.Checked = True
+                                                                ElseIf checksumType = HashAlgorithmName.SHA1 Then
+                                                                    colChecksum.HeaderText = strColumnTitleChecksumSHA160
+                                                                    radioSHA1.Checked = True
+                                                                ElseIf checksumType = HashAlgorithmName.SHA256 Then
+                                                                    colChecksum.HeaderText = strColumnTitleChecksumSHA256
+                                                                    radioSHA256.Checked = True
+                                                                ElseIf checksumType = HashAlgorithmName.SHA384 Then
+                                                                    colChecksum.HeaderText = strColumnTitleChecksumSHA384
+                                                                    radioSHA384.Checked = True
+                                                                ElseIf checksumType = HashAlgorithmName.SHA512 Then
+                                                                    colChecksum.HeaderText = strColumnTitleChecksumSHA512
+                                                                    radioSHA512.Checked = True
+                                                                End If
+
                                                                 boolBackgroundThreadWorking = False
                                                                 listFiles.Rows.AddRange(listOfDataGridRows.ToArray)
                                                                 listOfDataGridRows = Nothing
