@@ -1,4 +1,5 @@
-﻿Imports System.IO
+﻿Option Strict On
+Imports System.IO
 Imports System.Security.Cryptography
 
 Public Class FormFile
@@ -205,7 +206,7 @@ Public Delegate Sub CustomErrorHandlerDelegate(ex As Exception, thisInstance As 
 
 ''' <summary>Allows you to easily POST and upload files to a remote HTTP server without you, the programmer, knowing anything about how it all works. This class does it all for you. It handles adding a User Agent String, additional HTTP Request Headers, string data to your HTTP POST data, and files to be uploaded in the HTTP POST data.</summary>
 Public Class HttpHelper
-    Private Const classVersion As String = "1.349"
+    Private Const classVersion As String = "1.355"
 
     Private strUserAgentString As String = Nothing
     Private boolUseProxy As Boolean = False
@@ -220,7 +221,6 @@ Public Class HttpHelper
     Private lastException As Exception = Nothing
     Private boolRunDownloadStatusUpdatePluginInSeparateThread As Boolean = True
     Private downloadStatusUpdaterThread As Threading.Thread = Nothing
-    Private _stopDownloadStatusUpdater As Boolean = False
     Private _intDownloadThreadSleepTime As Integer = 1000
     Private intDownloadBufferSize As Integer = 8191 ' The default is 8192 bytes or 8 KBs.
 
@@ -471,13 +471,6 @@ Public Class HttpHelper
         End If
 
         Return stringBuilder.ToString.Trim
-    End Function
-
-    ''' <summary>Gets the remote file size.</summary>
-    ''' <param name="boolHumanReadable">Optional setting, normally set to True. Tells the function if it should transform the Integer representing the file size into a human readable format.</param>
-    ''' <returns>Either a String or a Long containing the remote file size.</returns>
-    Public Function GetHTTPDownloadRemoteFileSize(Optional boolHumanReadable As Boolean = True) As Object
-        Return If(boolHumanReadable, FileSizeToHumanReadableFormat(remoteFileSizeInput), remoteFileSizeInput)
     End Function
 
     ''' <summary>This returns the SSL certificate details for the last HTTP request made by this Class instance.</summary>
@@ -782,10 +775,12 @@ Public Class HttpHelper
 
     Private Sub DownloadStatusUpdaterThreadSubroutine()
         Try
-While Not _stopDownloadStatusUpdater
-                downloadStatusUpdater(downloadStatusDetails)
-                Threading.Thread.Sleep(_intDownloadThreadSleepTime)
-            End While
+beginAgain:
+            downloadStatusUpdater(downloadStatusDetails)
+            Threading.Thread.Sleep(_intDownloadThreadSleepTime)
+            GoTo beginAgain
+        Catch ex As Threading.ThreadAbortException
+            ' Does nothing
         Catch ex2 As Reflection.TargetInvocationException
             ' Does nothing
         End Try
@@ -806,7 +801,6 @@ While Not _stopDownloadStatusUpdater
                         .Priority = Threading.ThreadPriority.Lowest,
                         .Name = "HTTPHelper Class Download Status Updating Thread"
                     }
-                    _stopDownloadStatusUpdater = False
                     downloadStatusUpdaterThread.Start()
                 End If
             Else
@@ -818,7 +812,7 @@ While Not _stopDownloadStatusUpdater
     Private Sub AbortDownloadStatusUpdaterThread()
         Try
             If downloadStatusUpdaterThread IsNot Nothing And boolRunDownloadStatusUpdatePluginInSeparateThread Then
-                _stopDownloadStatusUpdater = True
+                downloadStatusUpdaterThread.Abort()
                 downloadStatusUpdaterThread = Nothing
             End If
         Catch ex As Exception
@@ -939,7 +933,7 @@ While Not _stopDownloadStatusUpdater
                 ' downloaded from the server repeatedly to a variable called "currentFileSize".
                 currentFileSize += lngBytesReadFromInternet
 
-                memStream.Write(dataBuffer, 0, lngBytesReadFromInternet) ' Writes the data directly to disk.
+                memStream.Write(dataBuffer, 0, CType(lngBytesReadFromInternet, Integer)) ' Writes the data directly to disk.
 
                 amountDownloaded = currentFileSize / remoteFileSizeInput * 100
                 httpDownloadProgressPercentage = CType(Math.Round(amountDownloaded, 0), Short) ' Update the download percentage value.
@@ -1008,6 +1002,15 @@ While Not _stopDownloadStatusUpdater
     ''' <exception cref="SslErrorException">If this function throws an sslErrorException, an error occurred while negotiating an SSL connection.</exception>
     ''' <exception cref="DnsLookupError">If this function throws a dnsLookupError exception it means that the domain name wasn't able to be resolved properly.</exception>
     Public Function DownloadFile(fileDownloadURL As String, localFileName As String, throwExceptionIfLocalFileExists As Boolean, Optional throwExceptionIfError As Boolean = True) As Boolean
+        If File.Exists(localFileName) Then
+            If throwExceptionIfLocalFileExists Then
+                lastException = New LocalFileAlreadyExistsException($"The local file found at ""{localFileName}"" already exists.")
+                Throw lastException
+            Else
+                File.Delete(localFileName)
+            End If
+        End If
+
         Using fileWriteStream As New FileStream(localFileName, FileMode.Create)
             Dim httpWebRequest As Net.HttpWebRequest = Nothing
             currentFileSize = 0
@@ -1016,15 +1019,6 @@ While Not _stopDownloadStatusUpdater
             Try
                 If urlPreProcessor IsNot Nothing Then fileDownloadURL = urlPreProcessor(fileDownloadURL)
                 lastAccessedURL = fileDownloadURL
-
-                If File.Exists(localFileName) Then
-                    If throwExceptionIfLocalFileExists Then
-                        lastException = New LocalFileAlreadyExistsException($"The local file found at ""{localFileName}"" already exists.")
-                        Throw lastException
-                    Else
-                        File.Delete(localFileName)
-                    End If
-                End If
 
                 ' We create a new data buffer to hold the stream of data from the web server.
                 Dim dataBuffer As Byte() = New Byte(intDownloadBufferSize) {}
@@ -1049,7 +1043,7 @@ While Not _stopDownloadStatusUpdater
                     ' downloaded from the server repeatedly to a variable called "currentFileSize".
                     currentFileSize += lngBytesReadFromInternet
 
-                    fileWriteStream.Write(dataBuffer, 0, lngBytesReadFromInternet) ' Writes the data directly to disk.
+                    fileWriteStream.Write(dataBuffer, 0, CType(lngBytesReadFromInternet, Integer)) ' Writes the data directly to disk.
 
                     amountDownloaded = currentFileSize / remoteFileSizeInput * 100
                     httpDownloadProgressPercentage = CType(Math.Round(amountDownloaded, 0), Short) ' Update the download percentage value.
@@ -1059,7 +1053,7 @@ While Not _stopDownloadStatusUpdater
                 End While
 
                 If downloadStatusUpdaterThread IsNot Nothing And boolRunDownloadStatusUpdatePluginInSeparateThread Then
-                    _stopDownloadStatusUpdater = True
+                    downloadStatusUpdaterThread.Abort()
                     downloadStatusUpdaterThread = Nothing
                 End If
 
@@ -1511,7 +1505,7 @@ While Not _stopDownloadStatusUpdater
 
     Public Function FileSizeToHumanReadableFormat(size As Long, Optional roundToNearestWholeNumber As Boolean = False) As String
         Dim result As String
-        Dim shortRoundNumber As Short = If(roundToNearestWholeNumber, 0, 2)
+        Dim shortRoundNumber As Short = CType(If(roundToNearestWholeNumber, 0, 2), Short)
 
         If size <= (2 ^ 10) Then
             result = $"{size} Bytes"
