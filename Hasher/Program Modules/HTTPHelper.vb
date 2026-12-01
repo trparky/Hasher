@@ -206,7 +206,7 @@ Public Delegate Sub CustomErrorHandlerDelegate(ex As Exception, thisInstance As 
 
 ''' <summary>Allows you to easily POST and upload files to a remote HTTP server without you, the programmer, knowing anything about how it all works. This class does it all for you. It handles adding a User Agent String, additional HTTP Request Headers, string data to your HTTP POST data, and files to be uploaded in the HTTP POST data.</summary>
 Public Class HttpHelper
-    Private Const classVersion As String = "1.355"
+    Private Const classVersion As String = "1.356"
 
     Private strUserAgentString As String = Nothing
     Private boolUseProxy As Boolean = False
@@ -221,6 +221,7 @@ Public Class HttpHelper
     Private lastException As Exception = Nothing
     Private boolRunDownloadStatusUpdatePluginInSeparateThread As Boolean = True
     Private downloadStatusUpdaterThread As Threading.Thread = Nothing
+    Private downloadStatusCancellation As Threading.CancellationTokenSource = Nothing
     Private _intDownloadThreadSleepTime As Integer = 1000
     Private intDownloadBufferSize As Integer = 8191 ' The default is 8192 bytes or 8 KBs.
 
@@ -773,34 +774,41 @@ Public Class HttpHelper
         End Set
     End Property
 
-    Private Sub DownloadStatusUpdaterThreadSubroutine()
+    Private Sub DownloadStatusUpdaterThreadSubroutine(token As Threading.CancellationToken)
         Try
-beginAgain:
-            downloadStatusUpdater(downloadStatusDetails)
-            Threading.Thread.Sleep(_intDownloadThreadSleepTime)
-            GoTo beginAgain
-        Catch ex As Threading.ThreadAbortException
-            ' Does nothing
-        Catch ex2 As Reflection.TargetInvocationException
+            While Not token.IsCancellationRequested
+                downloadStatusUpdater(downloadStatusDetails)
+
+                If token.WaitHandle.WaitOne(_intDownloadThreadSleepTime) Then
+                    Exit While
+                End If
+            End While
+        Catch ex As Reflection.TargetInvocationException
             ' Does nothing
         End Try
     End Sub
 
     ''' <summary>This subroutine is used by the downloadFile function to update the download status of the file that's being downloaded by the class instance.</summary>
     Private Sub DownloadStatusUpdateInvoker()
-        downloadStatusDetails = New DownloadStatusDetails With {.RemoteFileSize = remoteFileSizeInput, .PercentageDownloaded = httpDownloadProgressPercentage, .LocalFileSize = currentFileSize} ' Update the downloadStatusDetails.
+        downloadStatusDetails = New DownloadStatusDetails With {
+        .RemoteFileSize = remoteFileSizeInput,
+        .PercentageDownloaded = httpDownloadProgressPercentage,
+        .LocalFileSize = currentFileSize
+    }
 
-        ' Checks to see if we have a status update routine to invoke.
         If downloadStatusUpdater IsNot Nothing Then
-            ' We invoke the status update routine if we have one to invoke. This is usually injected
-            ' into the class instance by the programmer who's using this class in his/her program.
             If boolRunDownloadStatusUpdatePluginInSeparateThread Then
                 If downloadStatusUpdaterThread Is Nothing Then
-                    downloadStatusUpdaterThread = New Threading.Thread(AddressOf DownloadStatusUpdaterThreadSubroutine) With {
+                    downloadStatusCancellation = New Threading.CancellationTokenSource()
+
+                    Dim token As Threading.CancellationToken = downloadStatusCancellation.Token
+
+                    downloadStatusUpdaterThread = New Threading.Thread(Sub() DownloadStatusUpdaterThreadSubroutine(token)) With {
                         .IsBackground = True,
                         .Priority = Threading.ThreadPriority.Lowest,
                         .Name = "HTTPHelper Class Download Status Updating Thread"
                     }
+
                     downloadStatusUpdaterThread.Start()
                 End If
             Else
@@ -809,15 +817,15 @@ beginAgain:
         End If
     End Sub
 
-    Private Sub AbortDownloadStatusUpdaterThread()
-        Try
-            If downloadStatusUpdaterThread IsNot Nothing And boolRunDownloadStatusUpdatePluginInSeparateThread Then
-                downloadStatusUpdaterThread.Abort()
-                downloadStatusUpdaterThread = Nothing
-            End If
-        Catch ex As Exception
-            ' Does nothing
-        End Try
+    Private Sub StopDownloadStatusUpdaterThread()
+        If downloadStatusUpdaterThread Is Nothing Then Return
+
+        downloadStatusCancellation.Cancel()
+        downloadStatusUpdaterThread.Join()
+
+        downloadStatusCancellation.Dispose()
+        downloadStatusCancellation = Nothing
+        downloadStatusUpdaterThread = Nothing
     End Sub
 
     ''' <summary>Gets the file size of a file on a remote HTTP server..</summary>
@@ -948,15 +956,15 @@ beginAgain:
             ' on the IO.MemoryStream Object the user will have nothing written out because the IO.MemoryStream will be at the end of the stream.
             memStream.Position = 0
 
-            AbortDownloadStatusUpdaterThread()
+            StopDownloadStatusUpdaterThread()
 
             Return True
         Catch ex As Threading.ThreadAbortException
-            AbortDownloadStatusUpdaterThread()
+            StopDownloadStatusUpdaterThread()
             httpWebRequest?.Abort()
             Return False
         Catch ex As Exception
-            AbortDownloadStatusUpdaterThread()
+            StopDownloadStatusUpdaterThread()
 
             lastException = ex
 
@@ -1052,20 +1060,15 @@ beginAgain:
                     lngBytesReadFromInternet = responseStream.Read(dataBuffer, 0, dataBuffer.Length) ' Reads more data into our data buffer.
                 End While
 
-                If downloadStatusUpdaterThread IsNot Nothing And boolRunDownloadStatusUpdatePluginInSeparateThread Then
-                    downloadStatusUpdaterThread.Abort()
-                    downloadStatusUpdaterThread = Nothing
-                End If
-
-                AbortDownloadStatusUpdaterThread()
+                StopDownloadStatusUpdaterThread()
 
                 Return True
             Catch ex As Threading.ThreadAbortException
-                AbortDownloadStatusUpdaterThread()
+                StopDownloadStatusUpdaterThread()
                 httpWebRequest?.Abort()
                 Return False
             Catch ex As Exception
-                AbortDownloadStatusUpdaterThread()
+                StopDownloadStatusUpdaterThread()
 
                 lastException = ex
 
