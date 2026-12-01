@@ -465,7 +465,7 @@ Partial Class Form1
         'lblFileCountOnHashIndividualFilesTab
         '
         Me.lblFileCountOnHashIndividualFilesTab.AutoSize = True
-        Me.lblFileCountOnHashIndividualFilesTab.Location = New System.Drawing.Point(270, 4)
+        Me.lblFileCountOnHashIndividualFilesTab.Location = New System.Drawing.Point(300, 5)
         Me.lblFileCountOnHashIndividualFilesTab.Name = "lblFileCountOnHashIndividualFilesTab"
         Me.lblFileCountOnHashIndividualFilesTab.Size = New System.Drawing.Size(43, 13)
         Me.lblFileCountOnHashIndividualFilesTab.TabIndex = 25
