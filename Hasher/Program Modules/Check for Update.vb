@@ -92,7 +92,7 @@ Namespace checkForUpdates
 
         Private Function CanWriteToFolder(folderPath As String) As Boolean
             ' We make sure we get valid folder path by taking off the leading slash.
-            If folderPath.EndsWith("\") Then folderPath = folderPath.Substring(0, folderPath.Length - 1)
+            If folderPath.EndsWith("\"c) Then folderPath = folderPath.Substring(0, folderPath.Length - 1)
             If String.IsNullOrEmpty(folderPath) OrElse Not Directory.Exists(folderPath) Then Return False
 
             Try
