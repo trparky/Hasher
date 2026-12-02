@@ -206,7 +206,7 @@ Public Delegate Sub CustomErrorHandlerDelegate(ex As Exception, thisInstance As 
 
 ''' <summary>Allows you to easily POST and upload files to a remote HTTP server without you, the programmer, knowing anything about how it all works. This class does it all for you. It handles adding a User Agent String, additional HTTP Request Headers, string data to your HTTP POST data, and files to be uploaded in the HTTP POST data.</summary>
 Public Class HttpHelper
-    Private Const classVersion As String = "1.356"
+    Private Const classVersion As String = "1.357"
 
     Private strUserAgentString As String = Nothing
     Private boolUseProxy As Boolean = False
@@ -1451,7 +1451,7 @@ Public Class HttpHelper
         End If
     End Sub
 
-    Private Function ConvertLineFeeds(input As String) As String
+    Private Shared Function ConvertLineFeeds(input As String) As String
         input = input.Replace(vbCrLf, vbLf) ' Temporarily replace all CRLF with LF
         input = input.Replace(vbCr, vbLf) ' Convert standalone CR to LF
         input = input.Replace(vbLf, vbCrLf) ' Finally, replace all LF with CRLF
@@ -1466,7 +1466,7 @@ Public Class HttpHelper
             End If
         Next
 
-        If postDataString.EndsWith("&") Then postDataString = postDataString.Substring(0, postDataString.Length - 1)
+        If postDataString.EndsWith("&"c) Then postDataString = postDataString.Substring(0, postDataString.Length - 1)
 
         Return postDataString
     End Function
@@ -1477,7 +1477,7 @@ Public Class HttpHelper
             getDataString &= $"{entry.Key.Trim}={Web.HttpUtility.UrlEncode(entry.Value.Trim)}&"
         Next
 
-        If getDataString.EndsWith("&") Then getDataString = getDataString.Substring(0, getDataString.Length - 1)
+        If getDataString.EndsWith("&"c) Then getDataString = getDataString.Substring(0, getDataString.Length - 1)
 
         Return getDataString
     End Function
@@ -1506,7 +1506,7 @@ Public Class HttpHelper
         Return CType(lastException, HttpProtocolException)
     End Function
 
-    Public Function FileSizeToHumanReadableFormat(size As Long, Optional roundToNearestWholeNumber As Boolean = False) As String
+    Public Shared Function FileSizeToHumanReadableFormat(size As Long, Optional roundToNearestWholeNumber As Boolean = False) As String
         Dim result As String
         Dim shortRoundNumber As Short = CType(If(roundToNearestWholeNumber, 0, 2), Short)
 
