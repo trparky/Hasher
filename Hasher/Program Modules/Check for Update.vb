@@ -118,7 +118,7 @@ Namespace checkForUpdates
 
         Private Shared Function SHA256ChecksumStream(ByRef stream As Stream) As String
             Using SHA256Engine As Security.Cryptography.SHA256 = Security.Cryptography.SHA256.Create()
-                Return BitConverter.ToString(SHA256Engine.ComputeHash(stream)).ToLower().Replace("-", "").Trim
+                Return Convert.ToHexStringLower(SHA256Engine.ComputeHash(stream))
             End Using
         End Function
 
