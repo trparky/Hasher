@@ -13,7 +13,7 @@
     <ApplicationManifest>My Project/app.manifest</ApplicationManifest>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <OptionStrict>Off</OptionStrict>
-    <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022,WFO1000,CA1416</NoWarn>
+    <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022,WFO1000,CA1416,SYSLIB0014</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <Import Include="Microsoft.VisualBasic" />
