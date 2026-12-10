@@ -2303,17 +2303,13 @@ Public Class Form1
     End Sub
 
     Private Function GetSHA160HashOfString(inputString As String) As String
-        Using sha256Engine As HashAlgorithm = SHA1.Create()
-            Dim byteOutput As Byte() = sha256Engine.ComputeHash(System.Text.Encoding.UTF8.GetBytes(inputString))
-            Return BitConverter.ToString(byteOutput).ToLower().Replace("-", "")
-        End Using
+        Dim byteOutput As Byte() = SHA1.HashData(System.Text.Encoding.UTF8.GetBytes(inputString))
+        Return Convert.ToHexString(byteOutput)
     End Function
 
     Private Function GetSHA256HashOfString(inputString As String) As String
-        Using sha256Engine As HashAlgorithm = SHA256.Create()
-            Dim byteOutput As Byte() = sha256Engine.ComputeHash(System.Text.Encoding.UTF8.GetBytes(inputString))
-            Return BitConverter.ToString(byteOutput).ToLower().Replace("-", "")
-        End Using
+        Dim byteOutput As Byte() = SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(inputString))
+        Return Convert.ToHexStringLower(byteOutput)
     End Function
 
     Private Function GetHashOfString(inputString As String, hashType As HashAlgorithmName) As String
@@ -3253,7 +3249,7 @@ Public Class Form1
         ' Do all of this work in a background thread so as to keep the GUI active even while work is being done in this routine.
         ThreadPool.QueueUserWorkItem(Sub()
                                          Try
-                                             Dim strFullSHA1String As String = GetSHA160HashOfString(txtTextToHash.Text.Trim).ToUpperInvariant() ' First hash the String.
+                                             Dim strFullSHA1String As String = GetSHA160HashOfString(txtTextToHash.Text.Trim) ' First hash the String.
                                              Dim strSHA1ToSearchWith As String = strFullSHA1String.Substring(0, 5) ' Take out only what we want, the first five characters. That's all we send to the server.
                                              Dim strSuffixToMatch As String = strFullSHA1String.Substring(5) ' Take out the rest of the hash to use for matching against the data we get back from the server.
                                              Dim strWebData As String = Nothing ' Prepare a variable to get data from the web.
