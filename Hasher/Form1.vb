@@ -937,9 +937,13 @@ Public Class Form1
             Dim parsedArguments As Dictionary(Of String, Object) = Newtonsoft.Json.JsonConvert.DeserializeObject(Of Dictionary(Of String, Object))(strReceivedMessage)
             If parsedArguments Is Nothing Then Return
 
-            If parsedArguments.ContainsKey("comparefile") Then
+            Dim value1 As Object = Nothing
+            Dim value2 As Object = Nothing
+
+            If parsedArguments.TryGetValue("comparefile", value1) Then
                 MyInvoke(Sub()
-                             Dim strFilePathToBeCompared As String = parsedArguments("comparefile")
+                             Dim strFilePathToBeCompared As String = value1
+
                              If String.IsNullOrWhiteSpace(txtFile1.Text) And String.IsNullOrWhiteSpace(txtFile2.Text) Then
                                  txtFile1.Text = strFilePathToBeCompared
                              ElseIf String.IsNullOrWhiteSpace(txtFile1.Text) And Not String.IsNullOrWhiteSpace(txtFile2.Text) Then
@@ -952,8 +956,8 @@ Public Class Form1
 
                              If Not String.IsNullOrWhiteSpace(txtFile1.Text) AndAlso Not String.IsNullOrWhiteSpace(txtFile2.Text) Then btnCompareFiles.PerformClick()
                          End Sub, Me)
-            ElseIf parsedArguments.ContainsKey("addfile") Then
-                AddFileOrDirectoryToHashFileList(parsedArguments("addfile"))
+            ElseIf parsedArguments.TryGetValue("addfile", value2) Then
+                AddFileOrDirectoryToHashFileList(value2)
             End If
         Catch
         End Try
@@ -971,19 +975,24 @@ Public Class Form1
         propInfo?.SetValue(verifyHashesListFiles, True, Nothing)
         propInfo?.SetValue(listFiles, True, Nothing)
 
-        If parsedArguments.Any() Then
+        If parsedArguments.Count <> 0 Then
+            Dim value1 As Object = Nothing
+            Dim value2 As Object = Nothing
+            Dim value3 As Object = Nothing
+
             If parsedArguments.ContainsKey("addfile") Or parsedArguments.ContainsKey("comparefile") Then
                 If boolNamedPipeServerStarted Then
+
                     ' This instance of the program is the first executed instance so it's the host of the named pipe server.
                     ' We still need to process the first incoming file passed to it via command line arguments. After doing
                     ' so, this instance of the program will continue operating as the host of the named pipe server.
-                    If parsedArguments.ContainsKey("addfile") Then
+                    If parsedArguments.TryGetValue("addfile", value1) Then
                         ' We now have to strip off what we don't need.
-                        commandLineArgument = parsedArguments("addfile")
+                        commandLineArgument = value1
                         MyInvoke(Sub() AddFileOrDirectoryToHashFileList(commandLineArgument), Me)
-                    ElseIf parsedArguments.ContainsKey("comparefile") Then
+                    ElseIf parsedArguments.TryGetValue("comparefile", value2) Then
                         ' We now have to strip off what we don't need.
-                        commandLineArgument = parsedArguments("comparefile")
+                        commandLineArgument = value2
                         txtFile1.Text = commandLineArgument
                     End If
                 Else
@@ -995,8 +1004,8 @@ Public Class Form1
 
                     Process.GetCurrentProcess.Kill() ' This terminates the process.
                 End If
-            ElseIf parsedArguments.ContainsKey("hashfile") Then
-                commandLineArgument = parsedArguments("hashfile")
+            ElseIf parsedArguments.TryGetValue("hashfile", value1) Then
+                commandLineArgument = value1
 
                 If IO.File.Exists(commandLineArgument) Then
                     TabControl1.SelectTab(TabNumberVerifySavedHashesTab)
@@ -1004,8 +1013,8 @@ Public Class Form1
                     verifyHashesListFiles.Rows.Clear()
                     ProcessExistingHashFile(commandLineArgument)
                 End If
-            ElseIf parsedArguments.ContainsKey("knownhashfile") Then
-                commandLineArgument = parsedArguments("knownhashfile")
+            ElseIf parsedArguments.TryGetValue("knownhashfile", value3) Then
+                commandLineArgument = value3
                 TabControl1.SelectTab(TabNumberCompareFileAgainstKnownHashTab)
                 txtFileForKnownHash.Text = commandLineArgument
                 txtKnownHash.Select()
