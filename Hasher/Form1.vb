@@ -1303,7 +1303,7 @@ Public Class Form1
     End Function
 
     Private Function IsRegexMatch(regex As System.Text.RegularExpressions.Regex, strHashLine As String) As Boolean
-        Return regex.Match(strHashLine).Success
+        Return regex.IsMatch(strHashLine)
     End Function
 
     Private Sub ProcessExistingHashFile(strPathToChecksumFile As String)
