@@ -2662,6 +2662,8 @@ Public Class Form1
     End Sub
 
     Private Sub BtnTransferToHashIndividualFilesTab_Click(sender As Object, e As EventArgs) Handles btnTransferToHashIndividualFilesTab.Click
+        Dim boolEnableHashIndividualFilesComputeHashButton As Boolean = False
+
         Threading.ThreadPool.QueueUserWorkItem(Sub()
                                                    MyInvoke(Sub()
                                                                 btnTransferToHashIndividualFilesTab.Enabled = False
@@ -2698,9 +2700,16 @@ Public Class Form1
                                                                .CreateCells(listFiles)
                                                                .Cells(0).Value = item.FileName
                                                                .Cells(1).Value = FileSizeToHumanSize(itemToBeAdded.FileSize)
-                                                               .Cells(2).Value = If(chkDisplayHashesInUpperCase.Checked, item.Hash.ToUpper, item.Hash.ToLower)
+
+                                                               If item.BoolValidHash Then
+                                                                   .Cells(2).Value = If(chkDisplayHashesInUpperCase.Checked, item.Hash.ToUpper, item.Hash.ToLower)
+                                                                   .Hash = item.Hash
+                                                                   boolEnableHashIndividualFilesComputeHashButton = True
+                                                               Else
+                                                                   .Cells(2).Value = ""
+                                                               End If
+
                                                                .Cells(3).Value = TimespanToHMS(item.ComputeTime)
-                                                               .Hash = item.Hash
                                                                .DefaultCellStyle.Padding = New Padding(0, 2, 0, 2)
                                                            End With
 
@@ -2735,6 +2744,8 @@ Public Class Form1
                                                                 TabControl1.SelectedIndex = TabNumberHashIndividualFilesTab
                                                                 btnIndividualFilesCopyToClipboard.Enabled = True
                                                                 btnIndividualFilesSaveResultsToDisk.Enabled = True
+
+                                                                btnComputeHash.Enabled = boolEnableHashIndividualFilesComputeHashButton
 
                                                                 ProgressForm.SetTaskbarProgressBarValue(0)
                                                                 VerifyHashProgressBar.Value = 0
