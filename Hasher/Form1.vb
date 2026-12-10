@@ -1380,7 +1380,7 @@ Public Class Form1
                                            Interlocked.Exchange(longAllBytes, 0)
 
                                            Dim newDataInFileArray As List(Of String) = dataInFileArray.ToList.Where(Function(strLineInFile2 As String)
-                                                                                                                        Return Not strLineInFile2.Trim.StartsWith("'")
+                                                                                                                        Return Not strLineInFile2.Trim.StartsWith("'"c)
                                                                                                                     End Function).ToList
 
                                            If ChkIncludeEntryCountInFileNameHeader.Checked Then MyInvoke(Sub() lblVerifyFileNameLabel.Text &= $" ({MyToString(newDataInFileArray.Count)} {If(newDataInFileArray.Count = 1, "entry", "entries")} in hash file)", Me)
