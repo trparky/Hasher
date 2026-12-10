@@ -1396,9 +1396,9 @@ Public Class Form1
                                                                                         Threading.Interlocked.Increment(intLineCounter)
 
                                                                                         MyInvoke(Sub()
-                                                                                                     VerifyHashProgressBar.Value = intLineCounter / newDataInFileArray.LongCount * 100
+                                                                                                     VerifyHashProgressBar.Value = intLineCounter / newDataInFileArray.Count * 100
                                                                                                      ProgressForm.SetTaskbarProgressBarValue(VerifyHashProgressBar.Value)
-                                                                                                     lblVerifyHashStatus.Text = $"{strReadingHashFileMessage} Processing item {MyToString(intLineCounter)} of {MyToString(newDataInFileArray.LongCount)} ({MyRoundingFunction(VerifyHashProgressBar.Value, byteRoundPercentages)}%)."
+                                                                                                     lblVerifyHashStatus.Text = $"{strReadingHashFileMessage} Processing item {MyToString(intLineCounter)} of {MyToString(newDataInFileArray.Count)} ({MyRoundingFunction(VerifyHashProgressBar.Value, byteRoundPercentages)}%)."
                                                                                                  End Sub, lblVerifyHashStatus)
 
                                                                                         If Not String.IsNullOrEmpty(strLineInFile2) Then
