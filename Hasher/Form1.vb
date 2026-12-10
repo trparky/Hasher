@@ -255,9 +255,9 @@ Public Class Form1
             OpenFileDialog.Multiselect = True
 
             If OpenFileDialog.ShowDialog() = DialogResult.OK Then
-                If OpenFileDialog.FileNames.Count = 0 Then
+                If OpenFileDialog.FileNames.Length = 0 Then
                     MsgBox("You must select some files.", MsgBoxStyle.Critical, strMessageBoxTitleText)
-                ElseIf OpenFileDialog.FileNames.Count = 1 Then
+                ElseIf OpenFileDialog.FileNames.Length = 1 Then
                     strLastDirectoryWorkedOn = New IO.FileInfo(OpenFileDialog.FileName).DirectoryName
 
                     If Not FindFileInListFilesList(OpenFileDialog.FileName) AndAlso IO.File.Exists(OpenFileDialog.FileName) Then
@@ -2354,7 +2354,7 @@ Public Class Form1
 
     Private Sub TxtFile1_DragDrop(sender As Object, e As DragEventArgs) Handles txtFile1.DragDrop
         Dim receivedData As String() = DirectCast(e.Data.GetData(DataFormats.FileDrop), String())
-        If receivedData.Count = 1 Then
+        If receivedData.Length = 1 Then
             txtFile1.Text = receivedData(0)
             lblFile1Hash.Text = strHashChecksumToBeComputed
             pictureBoxCompareFiles.Image = Nothing
@@ -2368,7 +2368,7 @@ Public Class Form1
 
     Private Sub TxtFile2_DragDrop(sender As Object, e As DragEventArgs) Handles txtFile2.DragDrop
         Dim receivedData As String() = DirectCast(e.Data.GetData(DataFormats.FileDrop), String())
-        If receivedData.Count = 1 Then
+        If receivedData.Length = 1 Then
             txtFile2.Text = receivedData(0)
             lblFile2Hash.Text = strHashChecksumToBeComputed
             pictureBoxCompareFiles.Image = Nothing
@@ -2382,14 +2382,14 @@ Public Class Form1
 
     Private Sub TxtFileForKnownHash_DragDrop(sender As Object, e As DragEventArgs) Handles txtFileForKnownHash.DragDrop
         Dim receivedData As String() = DirectCast(e.Data.GetData(DataFormats.FileDrop), String())
-        If receivedData.Count = 1 Then txtFileForKnownHash.Text = receivedData(0)
+        If receivedData.Length = 1 Then txtFileForKnownHash.Text = receivedData(0)
     End Sub
 
     Private Sub BtnOpenExistingHashFile_DragEnter(sender As Object, e As DragEventArgs) Handles btnOpenExistingHashFile.DragEnter
         e.Effect = If(e.Data.GetDataPresent(DataFormats.FileDrop), DragDropEffects.All, DragDropEffects.None)
         Dim receivedData As String() = DirectCast(e.Data.GetData(DataFormats.FileDrop), String())
 
-        If receivedData.Count = 1 Then
+        If receivedData.Length = 1 Then
             Dim fileInfo As New IO.FileInfo(receivedData(0))
 
             If Not fileInfo.Extension.Equals(".md5", StringComparison.OrdinalIgnoreCase) And Not fileInfo.Extension.Equals(".sha1", StringComparison.OrdinalIgnoreCase) And Not fileInfo.Extension.Equals(".sha256", StringComparison.OrdinalIgnoreCase) And Not fileInfo.Extension.Equals(".sha384", StringComparison.OrdinalIgnoreCase) And Not fileInfo.Extension.Equals(".sha512", StringComparison.OrdinalIgnoreCase) Then
@@ -2416,7 +2416,7 @@ Public Class Form1
 
     Private Sub BtnOpenExistingHashFile_DragDrop(sender As Object, e As DragEventArgs) Handles btnOpenExistingHashFile.DragDrop
         Dim receivedData As String() = DirectCast(e.Data.GetData(DataFormats.FileDrop), String())
-        If receivedData.Count = 1 Then
+        If receivedData.Length = 1 Then
             Dim strReceivedFileName As String = receivedData(0)
             Dim fileInfo As New IO.FileInfo(strReceivedFileName)
 
