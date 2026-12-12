@@ -55,3 +55,16 @@ jobs:
           [System.IO.Compression.ZipFile]::CreateFromDirectory($publishDir, $zipPath, [System.IO.Compression.CompressionLevel]::Optimal, $false)
 
           "zip_path=$zipPath" >> $env:GITHUB_OUTPUT
+
+      - name: Publish GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ steps.version.outputs.release_tag }}
+          RELEASE_TITLE: ${{ steps.version.outputs.release_title }}
+          ZIP_PATH: ${{ steps.package.outputs.zip_path }}
+        run: |
+          gh release create "$env:RELEASE_TAG" "$env:ZIP_PATH" `
+            --title "$env:RELEASE_TITLE" `
+            --target "$env:GITHUB_SHA" `
+            --generate-notes
