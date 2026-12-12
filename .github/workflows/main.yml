@@ -84,6 +84,5 @@ jobs:
             "$($env:ZIP_PATH).sha1"
             "$($env:ZIP_PATH).sha2"
             "$($env:ZIP_PATH).sha256"
-            (Join-Path $env:GITHUB_WORKSPACE 'hasher_update.xml')
           )
           gh release create "$env:RELEASE_TAG" $assets --title "$env:RELEASE_TITLE" --target "$env:GITHUB_SHA" --generate-notes
