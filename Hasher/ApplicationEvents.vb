@@ -55,10 +55,13 @@ Namespace My
 
             _reportCrash.RetryFailedReports()
 
-            If IO.File.Exists("updater.exe") Then
-                SearchForProcessAndKillIt("updater.exe", False)
-                IO.File.Delete("updater.exe")
-                If IO.File.Exists("updater.pdb") Then IO.File.Delete("updater.pdb")
+            Dim strPathOfUpdaterEXE As String = IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "updater.exe")
+            Dim strPathOfUpdaterPDB As String = IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "updater.pdb")
+
+            If IO.File.Exists(strPathOfUpdaterEXE) Then
+                SearchForProcessAndKillIt(strPathOfUpdaterEXE, True)
+                IO.File.Delete(strPathOfUpdaterEXE)
+                If IO.File.Exists(strPathOfUpdaterPDB) Then IO.File.Delete(strPathOfUpdaterPDB)
             End If
 
             If Application.CommandLineArgs.Count = 1 Then
