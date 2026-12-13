@@ -9,6 +9,7 @@ Namespace checkForUpdates
         Public Const strProgramName As String = "Hasher"
         Public Const strGitHubRepoName As String = "Hasher"
         Public Const strTomsUpdaterGitHubRepoName As String = "TomsUpdater"
+        Public Const programCode As String = "hasher"
         ' Change these variables whenever you import this module into a program's code to handle software updates.
 
         Public ReadOnly versionInfo As New Version(Application.ProductVersion)
@@ -20,10 +21,6 @@ Namespace checkForUpdates
     End Module
 
     Class CheckForUpdatesClass
-        ' Change these variables whenever you import this module into a program's code to handle software updates.
-        Private Const programCode As String = "hasher"
-        ' Change these variables whenever you import this module into a program's code to handle software updates.
-
         Public windowObject As Form1
 
         Public Sub New(inputWindowObject As Form1)
@@ -155,9 +152,15 @@ Namespace checkForUpdates
                 End If
 
                 Dim strUpdaterURL As String = $"https://github.com/trparky/{strTomsUpdaterGitHubRepoName}/releases/download/{strUpdaterTag}/updater.exe"
+                Dim updaterSHA256URL As String = $"https://github.com/trparky/{strTomsUpdaterGitHubRepoName}/releases/download/{strUpdaterTag}/updater.exe.sha2"
 
                 Using memoryStream As New MemoryStream()
                     If Not httpHelper.DownloadFile(strUpdaterURL, memoryStream, False) Then
+                        windowObject.Invoke(Sub() MsgBox("There was an error while downloading required files.", MsgBoxStyle.Critical, strMessageBoxTitleText))
+                        Exit Sub
+                    End If
+
+                    If Not VerifyChecksum(updaterSHA256URL, memoryStream, httpHelper, True) Then
                         windowObject.Invoke(Sub() MsgBox("There was an error while downloading required files.", MsgBoxStyle.Critical, strMessageBoxTitleText))
                         Exit Sub
                     End If
