@@ -59,6 +59,15 @@ Public Class Form1
     Private ReadOnly PFSenseHashLineParser As New System.Text.RegularExpressions.Regex("SHA256 \((?<filename>.+)\) = (?<checksum>.+)", System.Text.RegularExpressions.RegexOptions.Compiled + System.Text.RegularExpressions.RegexOptions.IgnoreCase)
     Private ReadOnly HashFileWithNoFilename As New System.Text.RegularExpressions.Regex("(?<checksum>[0-9a-f]{32,128})", System.Text.RegularExpressions.RegexOptions.Compiled + System.Text.RegularExpressions.RegexOptions.IgnoreCase)
 
+    Private Function ShowMessageBoxOnUIThread(message As String, style As MsgBoxStyle, title As String) As MsgBoxResult
+        If InvokeRequired Then
+            Dim showMessage As Func(Of MsgBoxResult) = Function() ShowMessageBoxOnUIThread(message, style, title)
+            Return Invoke(showMessage)
+        End If
+
+        Return MsgBox(message, style, title)
+    End Function
+
     Private Function FindFileInListFilesList(strFileName As String) As Boolean
         Return listFiles.Rows.Cast(Of MyDataGridViewRow).Where(Function(item As MyDataGridViewRow) item.FileName.Trim.Equals(strFileName.Trim, StringComparison.OrdinalIgnoreCase)).Any()
     End Function
@@ -255,9 +264,9 @@ Public Class Form1
             OpenFileDialog.Multiselect = True
 
             If OpenFileDialog.ShowDialog() = DialogResult.OK Then
-                If OpenFileDialog.FileNames.Count = 0 Then
+                If OpenFileDialog.FileNames.Length = 0 Then
                     MsgBox("You must select some files.", MsgBoxStyle.Critical, strMessageBoxTitleText)
-                ElseIf OpenFileDialog.FileNames.Count = 1 Then
+                ElseIf OpenFileDialog.FileNames.Length = 1 Then
                     strLastDirectoryWorkedOn = New IO.FileInfo(OpenFileDialog.FileName).DirectoryName
 
                     If Not FindFileInListFilesList(OpenFileDialog.FileName) AndAlso IO.File.Exists(OpenFileDialog.FileName) Then
@@ -468,9 +477,9 @@ Public Class Form1
                                                         workingThread = Nothing
 
                                                         If longErroredFiles = 0 Then
-                                                            MsgBox($"Completed in {TimespanToHMS(myStopWatch.Elapsed)}.", MsgBoxStyle.Information, strMessageBoxTitleText)
+                                                            ShowMessageBoxOnUIThread($"Completed in {TimespanToHMS(myStopWatch.Elapsed)}.", MsgBoxStyle.Information, strMessageBoxTitleText)
                                                         Else
-                                                            MsgBox($"Completed in {TimespanToHMS(myStopWatch.Elapsed)}.{DoubleCRLF}{MyToString(longErroredFiles)} {If(longErroredFiles = 1, "file", "files")} experienced a general I/O error while processing.", MsgBoxStyle.Information, strMessageBoxTitleText)
+                                                            ShowMessageBoxOnUIThread($"Completed in {TimespanToHMS(myStopWatch.Elapsed)}.{DoubleCRLF}{MyToString(longErroredFiles)} {If(longErroredFiles = 1, "file", "files")} experienced a general I/O error while processing.", MsgBoxStyle.Information, strMessageBoxTitleText)
                                                         End If
                                                     End Sub, Me)
                                        Catch ex As MyThreadAbortException
@@ -495,7 +504,7 @@ Public Class Form1
 
                                                         boolBackgroundThreadWorking = False
                                                         workingThread = Nothing
-                                                        If Not boolClosingWindow Then MsgBox("Processing aborted.", MsgBoxStyle.Information, strMessageBoxTitleText)
+                                                        If Not boolClosingWindow Then ShowMessageBoxOnUIThread("Processing aborted.", MsgBoxStyle.Information, strMessageBoxTitleText)
                                                     End Sub, Me)
                                        Finally
                                            boolAbortThread = False
@@ -937,9 +946,13 @@ Public Class Form1
             Dim parsedArguments As Dictionary(Of String, Object) = Newtonsoft.Json.JsonConvert.DeserializeObject(Of Dictionary(Of String, Object))(strReceivedMessage)
             If parsedArguments Is Nothing Then Return
 
-            If parsedArguments.ContainsKey("comparefile") Then
+            Dim value1 As Object = Nothing
+            Dim value2 As Object = Nothing
+
+            If parsedArguments.TryGetValue("comparefile", value1) Then
                 MyInvoke(Sub()
-                             Dim strFilePathToBeCompared As String = parsedArguments("comparefile")
+                             Dim strFilePathToBeCompared As String = value1
+
                              If String.IsNullOrWhiteSpace(txtFile1.Text) And String.IsNullOrWhiteSpace(txtFile2.Text) Then
                                  txtFile1.Text = strFilePathToBeCompared
                              ElseIf String.IsNullOrWhiteSpace(txtFile1.Text) And Not String.IsNullOrWhiteSpace(txtFile2.Text) Then
@@ -952,8 +965,8 @@ Public Class Form1
 
                              If Not String.IsNullOrWhiteSpace(txtFile1.Text) AndAlso Not String.IsNullOrWhiteSpace(txtFile2.Text) Then btnCompareFiles.PerformClick()
                          End Sub, Me)
-            ElseIf parsedArguments.ContainsKey("addfile") Then
-                AddFileOrDirectoryToHashFileList(parsedArguments("addfile"))
+            ElseIf parsedArguments.TryGetValue("addfile", value2) Then
+                AddFileOrDirectoryToHashFileList(value2)
             End If
         Catch
         End Try
@@ -971,19 +984,24 @@ Public Class Form1
         propInfo?.SetValue(verifyHashesListFiles, True, Nothing)
         propInfo?.SetValue(listFiles, True, Nothing)
 
-        If parsedArguments.Any() Then
+        If parsedArguments.Count <> 0 Then
+            Dim value1 As Object = Nothing
+            Dim value2 As Object = Nothing
+            Dim value3 As Object = Nothing
+
             If parsedArguments.ContainsKey("addfile") Or parsedArguments.ContainsKey("comparefile") Then
                 If boolNamedPipeServerStarted Then
+
                     ' This instance of the program is the first executed instance so it's the host of the named pipe server.
                     ' We still need to process the first incoming file passed to it via command line arguments. After doing
                     ' so, this instance of the program will continue operating as the host of the named pipe server.
-                    If parsedArguments.ContainsKey("addfile") Then
+                    If parsedArguments.TryGetValue("addfile", value1) Then
                         ' We now have to strip off what we don't need.
-                        commandLineArgument = parsedArguments("addfile")
+                        commandLineArgument = value1
                         MyInvoke(Sub() AddFileOrDirectoryToHashFileList(commandLineArgument), Me)
-                    ElseIf parsedArguments.ContainsKey("comparefile") Then
+                    ElseIf parsedArguments.TryGetValue("comparefile", value2) Then
                         ' We now have to strip off what we don't need.
-                        commandLineArgument = parsedArguments("comparefile")
+                        commandLineArgument = value2
                         txtFile1.Text = commandLineArgument
                     End If
                 Else
@@ -995,8 +1013,8 @@ Public Class Form1
 
                     Process.GetCurrentProcess.Kill() ' This terminates the process.
                 End If
-            ElseIf parsedArguments.ContainsKey("hashfile") Then
-                commandLineArgument = parsedArguments("hashfile")
+            ElseIf parsedArguments.TryGetValue("hashfile", value1) Then
+                commandLineArgument = value1
 
                 If IO.File.Exists(commandLineArgument) Then
                     TabControl1.SelectTab(TabNumberVerifySavedHashesTab)
@@ -1004,8 +1022,8 @@ Public Class Form1
                     verifyHashesListFiles.Rows.Clear()
                     ProcessExistingHashFile(commandLineArgument)
                 End If
-            ElseIf parsedArguments.ContainsKey("knownhashfile") Then
-                commandLineArgument = parsedArguments("knownhashfile")
+            ElseIf parsedArguments.TryGetValue("knownhashfile", value3) Then
+                commandLineArgument = value3
                 TabControl1.SelectTab(TabNumberCompareFileAgainstKnownHashTab)
                 txtFileForKnownHash.Text = commandLineArgument
                 txtKnownHash.Select()
@@ -1303,7 +1321,7 @@ Public Class Form1
     End Function
 
     Private Function IsRegexMatch(regex As System.Text.RegularExpressions.Regex, strHashLine As String) As Boolean
-        Return regex.Match(strHashLine).Success
+        Return regex.IsMatch(strHashLine)
     End Function
 
     Private Sub ProcessExistingHashFile(strPathToChecksumFile As String)
@@ -1380,7 +1398,7 @@ Public Class Form1
                                            Interlocked.Exchange(longAllBytes, 0)
 
                                            Dim newDataInFileArray As List(Of String) = dataInFileArray.ToList.Where(Function(strLineInFile2 As String)
-                                                                                                                        Return Not strLineInFile2.Trim.StartsWith("'")
+                                                                                                                        Return Not strLineInFile2.Trim.StartsWith("'"c)
                                                                                                                     End Function).ToList
 
                                            If ChkIncludeEntryCountInFileNameHeader.Checked Then MyInvoke(Sub() lblVerifyFileNameLabel.Text &= $" ({MyToString(newDataInFileArray.Count)} {If(newDataInFileArray.Count = 1, "entry", "entries")} in hash file)", Me)
@@ -1396,9 +1414,9 @@ Public Class Form1
                                                                                         Threading.Interlocked.Increment(intLineCounter)
 
                                                                                         MyInvoke(Sub()
-                                                                                                     VerifyHashProgressBar.Value = intLineCounter / newDataInFileArray.LongCount * 100
+                                                                                                     VerifyHashProgressBar.Value = intLineCounter / newDataInFileArray.Count * 100
                                                                                                      ProgressForm.SetTaskbarProgressBarValue(VerifyHashProgressBar.Value)
-                                                                                                     lblVerifyHashStatus.Text = $"{strReadingHashFileMessage} Processing item {MyToString(intLineCounter)} of {MyToString(newDataInFileArray.LongCount)} ({MyRoundingFunction(VerifyHashProgressBar.Value, byteRoundPercentages)}%)."
+                                                                                                     lblVerifyHashStatus.Text = $"{strReadingHashFileMessage} Processing item {MyToString(intLineCounter)} of {MyToString(newDataInFileArray.Count)} ({MyRoundingFunction(VerifyHashProgressBar.Value, byteRoundPercentages)}%)."
                                                                                                  End Sub, lblVerifyHashStatus)
 
                                                                                         If Not String.IsNullOrEmpty(strLineInFile2) Then
@@ -1620,7 +1638,7 @@ Public Class Form1
                                                         sbMessageBoxText.AppendLine()
                                                         sbMessageBoxText.AppendLine($"Processing completed in {TimespanToHMS(myStopWatch.Elapsed)}.")
 
-                                                        MsgBox(sbMessageBoxText.ToString.Trim, MsgBoxStyle.Information, strMessageBoxTitleText)
+                                                        ShowMessageBoxOnUIThread(sbMessageBoxText.ToString.Trim, MsgBoxStyle.Information, strMessageBoxTitleText)
                                                     End Sub, Me)
 
                                            boolBackgroundThreadWorking = False
@@ -1646,9 +1664,9 @@ Public Class Form1
                                                         workingThread = Nothing
 
                                                         If ex.GetType = GetType(ThreadAbortException) And Not boolClosingWindow Then
-                                                            MsgBox("Processing aborted.", MsgBoxStyle.Information, strMessageBoxTitleText)
+                                                            ShowMessageBoxOnUIThread("Processing aborted.", MsgBoxStyle.Information, strMessageBoxTitleText)
                                                         ElseIf ex.GetType = GetType(UnauthorizedAccessException) Then
-                                                            MsgBox($"Unable to access data, an Unauthorized Access Exception has occurred.{DoubleCRLF}Check to see if you have access to the data in question.{vbCrLf}{vbCrLf}{ex.Message}", MsgBoxStyle.Critical, strMessageBoxTitleText)
+                                                            ShowMessageBoxOnUIThread($"Unable to access data, an Unauthorized Access Exception has occurred.{DoubleCRLF}Check to see if you have access to the data in question.{vbCrLf}{vbCrLf}{ex.Message}", MsgBoxStyle.Critical, strMessageBoxTitleText)
                                                         End If
                                                     End Sub, Me)
                                        Finally
@@ -2013,17 +2031,17 @@ Public Class Form1
                                                             If strChecksum1.Equals(strChecksum2, StringComparison.OrdinalIgnoreCase) Then
                                                                 pictureBoxCompareFiles.Image = My.Resources.good_check
                                                                 ToolTip.SetToolTip(pictureBoxCompareFiles, "Both files are the same.")
-                                                                MsgBox($"Both files are the same.{DoubleCRLF}Processing completed in {TimespanToHMS(myStopWatch.Elapsed)}.", MsgBoxStyle.Information, strMessageBoxTitleText)
+                                                                ShowMessageBoxOnUIThread($"Both files are the same.{DoubleCRLF}Processing completed in {TimespanToHMS(myStopWatch.Elapsed)}.", MsgBoxStyle.Information, strMessageBoxTitleText)
                                                             Else
                                                                 pictureBoxCompareFiles.Image = My.Resources.bad_check
                                                                 ToolTip.SetToolTip(pictureBoxCompareFiles, "The two files don't match.")
-                                                                MsgBox($"The two files don't match.{DoubleCRLF}Processing completed in {TimespanToHMS(myStopWatch.Elapsed)}.", MsgBoxStyle.Critical, strMessageBoxTitleText)
+                                                                ShowMessageBoxOnUIThread($"The two files don't match.{DoubleCRLF}Processing completed in {TimespanToHMS(myStopWatch.Elapsed)}.", MsgBoxStyle.Critical, strMessageBoxTitleText)
                                                             End If
                                                         Else
                                                             If boolAbortThread AndAlso Not boolClosingWindow Then
-                                                                MsgBox("Processing aborted.", MsgBoxStyle.Information, strMessageBoxTitleText)
+                                                                ShowMessageBoxOnUIThread("Processing aborted.", MsgBoxStyle.Information, strMessageBoxTitleText)
                                                             Else
-                                                                MsgBox("There was an error while calculating the checksum.", MsgBoxStyle.Critical, strMessageBoxTitleText)
+                                                                ShowMessageBoxOnUIThread("There was an error while calculating the checksum.", MsgBoxStyle.Critical, strMessageBoxTitleText)
                                                             End If
                                                         End If
 
@@ -2294,17 +2312,13 @@ Public Class Form1
     End Sub
 
     Private Function GetSHA160HashOfString(inputString As String) As String
-        Using sha256Engine As HashAlgorithm = SHA1.Create()
-            Dim byteOutput As Byte() = sha256Engine.ComputeHash(System.Text.Encoding.UTF8.GetBytes(inputString))
-            Return BitConverter.ToString(byteOutput).ToLower().Replace("-", "")
-        End Using
+        Dim byteOutput As Byte() = SHA1.HashData(System.Text.Encoding.UTF8.GetBytes(inputString))
+        Return Convert.ToHexString(byteOutput)
     End Function
 
     Private Function GetSHA256HashOfString(inputString As String) As String
-        Using sha256Engine As HashAlgorithm = SHA256.Create()
-            Dim byteOutput As Byte() = sha256Engine.ComputeHash(System.Text.Encoding.UTF8.GetBytes(inputString))
-            Return BitConverter.ToString(byteOutput).ToLower().Replace("-", "")
-        End Using
+        Dim byteOutput As Byte() = SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(inputString))
+        Return Convert.ToHexStringLower(byteOutput)
     End Function
 
     Private Function GetHashOfString(inputString As String, hashType As HashAlgorithmName) As String
@@ -2354,7 +2368,7 @@ Public Class Form1
 
     Private Sub TxtFile1_DragDrop(sender As Object, e As DragEventArgs) Handles txtFile1.DragDrop
         Dim receivedData As String() = DirectCast(e.Data.GetData(DataFormats.FileDrop), String())
-        If receivedData.Count = 1 Then
+        If receivedData.Length = 1 Then
             txtFile1.Text = receivedData(0)
             lblFile1Hash.Text = strHashChecksumToBeComputed
             pictureBoxCompareFiles.Image = Nothing
@@ -2368,7 +2382,7 @@ Public Class Form1
 
     Private Sub TxtFile2_DragDrop(sender As Object, e As DragEventArgs) Handles txtFile2.DragDrop
         Dim receivedData As String() = DirectCast(e.Data.GetData(DataFormats.FileDrop), String())
-        If receivedData.Count = 1 Then
+        If receivedData.Length = 1 Then
             txtFile2.Text = receivedData(0)
             lblFile2Hash.Text = strHashChecksumToBeComputed
             pictureBoxCompareFiles.Image = Nothing
@@ -2382,14 +2396,14 @@ Public Class Form1
 
     Private Sub TxtFileForKnownHash_DragDrop(sender As Object, e As DragEventArgs) Handles txtFileForKnownHash.DragDrop
         Dim receivedData As String() = DirectCast(e.Data.GetData(DataFormats.FileDrop), String())
-        If receivedData.Count = 1 Then txtFileForKnownHash.Text = receivedData(0)
+        If receivedData.Length = 1 Then txtFileForKnownHash.Text = receivedData(0)
     End Sub
 
     Private Sub BtnOpenExistingHashFile_DragEnter(sender As Object, e As DragEventArgs) Handles btnOpenExistingHashFile.DragEnter
         e.Effect = If(e.Data.GetDataPresent(DataFormats.FileDrop), DragDropEffects.All, DragDropEffects.None)
         Dim receivedData As String() = DirectCast(e.Data.GetData(DataFormats.FileDrop), String())
 
-        If receivedData.Count = 1 Then
+        If receivedData.Length = 1 Then
             Dim fileInfo As New IO.FileInfo(receivedData(0))
 
             If Not fileInfo.Extension.Equals(".md5", StringComparison.OrdinalIgnoreCase) And Not fileInfo.Extension.Equals(".sha1", StringComparison.OrdinalIgnoreCase) And Not fileInfo.Extension.Equals(".sha256", StringComparison.OrdinalIgnoreCase) And Not fileInfo.Extension.Equals(".sha384", StringComparison.OrdinalIgnoreCase) And Not fileInfo.Extension.Equals(".sha512", StringComparison.OrdinalIgnoreCase) Then
@@ -2416,7 +2430,7 @@ Public Class Form1
 
     Private Sub BtnOpenExistingHashFile_DragDrop(sender As Object, e As DragEventArgs) Handles btnOpenExistingHashFile.DragDrop
         Dim receivedData As String() = DirectCast(e.Data.GetData(DataFormats.FileDrop), String())
-        If receivedData.Count = 1 Then
+        If receivedData.Length = 1 Then
             Dim strReceivedFileName As String = receivedData(0)
             Dim fileInfo As New IO.FileInfo(strReceivedFileName)
 
@@ -2662,6 +2676,8 @@ Public Class Form1
     End Sub
 
     Private Sub BtnTransferToHashIndividualFilesTab_Click(sender As Object, e As EventArgs) Handles btnTransferToHashIndividualFilesTab.Click
+        Dim boolEnableHashIndividualFilesComputeHashButton As Boolean = False
+
         Threading.ThreadPool.QueueUserWorkItem(Sub()
                                                    MyInvoke(Sub()
                                                                 btnTransferToHashIndividualFilesTab.Enabled = False
@@ -2698,9 +2714,16 @@ Public Class Form1
                                                                .CreateCells(listFiles)
                                                                .Cells(0).Value = item.FileName
                                                                .Cells(1).Value = FileSizeToHumanSize(itemToBeAdded.FileSize)
-                                                               .Cells(2).Value = If(chkDisplayHashesInUpperCase.Checked, item.Hash.ToUpper, item.Hash.ToLower)
+
+                                                               If item.BoolValidHash Then
+                                                                   .Cells(2).Value = If(chkDisplayHashesInUpperCase.Checked, item.Hash.ToUpper, item.Hash.ToLower)
+                                                                   .Hash = item.Hash
+                                                                   boolEnableHashIndividualFilesComputeHashButton = True
+                                                               Else
+                                                                   .Cells(2).Value = ""
+                                                               End If
+
                                                                .Cells(3).Value = TimespanToHMS(item.ComputeTime)
-                                                               .Hash = item.Hash
                                                                .DefaultCellStyle.Padding = New Padding(0, 2, 0, 2)
                                                            End With
 
@@ -2735,6 +2758,8 @@ Public Class Form1
                                                                 TabControl1.SelectedIndex = TabNumberHashIndividualFilesTab
                                                                 btnIndividualFilesCopyToClipboard.Enabled = True
                                                                 btnIndividualFilesSaveResultsToDisk.Enabled = True
+
+                                                                btnComputeHash.Enabled = boolEnableHashIndividualFilesComputeHashButton
 
                                                                 ProgressForm.SetTaskbarProgressBarValue(0)
                                                                 VerifyHashProgressBar.Value = 0
@@ -3233,7 +3258,7 @@ Public Class Form1
         ' Do all of this work in a background thread so as to keep the GUI active even while work is being done in this routine.
         ThreadPool.QueueUserWorkItem(Sub()
                                          Try
-                                             Dim strFullSHA1String As String = GetSHA160HashOfString(txtTextToHash.Text.Trim).ToUpperInvariant() ' First hash the String.
+                                             Dim strFullSHA1String As String = GetSHA160HashOfString(txtTextToHash.Text.Trim) ' First hash the String.
                                              Dim strSHA1ToSearchWith As String = strFullSHA1String.Substring(0, 5) ' Take out only what we want, the first five characters. That's all we send to the server.
                                              Dim strSuffixToMatch As String = strFullSHA1String.Substring(5) ' Take out the rest of the hash to use for matching against the data we get back from the server.
                                              Dim strWebData As String = Nothing ' Prepare a variable to get data from the web.
