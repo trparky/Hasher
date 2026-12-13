@@ -41,6 +41,27 @@ Namespace checkForUpdates
 
                 Return latestTag
             Else
+                Dim headers As Net.WebHeaderCollection = HttpHelper.GetHTTPResponseHeaders()
+
+                If headers?("X-RateLimit-Remaining")?.Trim() = "0" Then
+                    Dim longUnixTime As Long
+
+                    If Long.TryParse(headers?("X-RateLimit-Reset"), longUnixTime) AndAlso longUnixTime >= 0 AndAlso longUnixTime <= 253402300799L Then
+                        Dim resetTime As DateTimeOffset = DateTimeOffset.FromUnixTimeSeconds(longUnixTime)
+                        Dim timeUntilReset As TimeSpan = resetTime - DateTimeOffset.UtcNow
+
+                        If timeUntilReset < TimeSpan.Zero Then
+                            timeUntilReset = TimeSpan.Zero
+                        End If
+
+                        MsgBox($"GitHub API rate limit reached. Please wait {Math.Floor(timeUntilReset.TotalMinutes)} minutes and {timeUntilReset.Seconds} seconds before trying again.", MsgBoxStyle.Critical, strMessageBoxTitleText)
+                    Else
+                        MsgBox("GitHub API rate limit reached. Please try again later.", MsgBoxStyle.Critical, strMessageBoxTitleText)
+                    End If
+                Else
+                    MsgBox("Failed to retrieve the latest version information from GitHub. Please try again later.", MsgBoxStyle.Critical, strMessageBoxTitleText)
+                End If
+
                 Return Nothing
             End If
         End Function
