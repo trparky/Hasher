@@ -1,4 +1,3 @@
-Imports CrashReporterDotNET
 Imports Microsoft.VisualBasic.ApplicationServices
 
 Namespace My
@@ -9,22 +8,20 @@ Namespace My
     ' StartupNextInstance: Raised when launching a single-instance application and the application is already active.
     ' NetworkAvailabilityChanged: Raised when the network connection is connected or disconnected.
     Partial Friend Class MyApplication
-        Private _reportCrash As ReportCrash
-
         Private Sub MyApplication_Startup(sender As Object, e As StartupEventArgs) Handles Me.Startup
             If My.Settings.FirstRun Then
-	            Try
+                Try
                     ' Check if backup file exists
-	                If IO.File.Exists(strPathToConfigBackupFile) Then
-	                    ' Attempt to load the settings from the backup file
-	                    If Not LoadApplicationSettingsFromFile(strPathToConfigBackupFile, "Hasher") Then
-	                        MsgBox("There was an error loading the previous configuration, the program will launch with a clean config.", MsgBoxStyle.Critical, "Error Loading Configuration")
-	                    End If
-	                End If
+                    If IO.File.Exists(strPathToConfigBackupFile) Then
+                        ' Attempt to load the settings from the backup file
+                        If Not LoadApplicationSettingsFromFile(strPathToConfigBackupFile, "Hasher") Then
+                            MsgBox("There was an error loading the previous configuration, the program will launch with a clean config.", MsgBoxStyle.Critical, "Error Loading Configuration")
+                        End If
+                    End If
                 Catch ex As Exception
                     ' Log or show a message for any unexpected errors during file processing
                     MsgBox($"An unexpected error occurred: {ex.Message}", MsgBoxStyle.Critical, "Error")
-            	End Try
+                End Try
 
                 ' Mark as not the first run
                 My.Settings.FirstRun = False
@@ -37,28 +34,13 @@ Namespace My
                 If IO.File.Exists(strPathToConfigBackupFile) Then IO.File.Delete(strPathToConfigBackupFile)
             End If
 
-            AddHandler Global.System.Windows.Forms.Application.ThreadException, Sub(exSender, args) SendReport(args.Exception, "I crashed!")
-            AddHandler AppDomain.CurrentDomain.UnhandledException, Sub(exSender, args)
-                                                                       SendReport(DirectCast(args.ExceptionObject, Exception), "I crashed!")
-                                                                   End Sub
+            Dim strPathOfUpdaterEXE As String = IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "updater.exe")
+            Dim strPathOfUpdaterPDB As String = IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "updater.pdb")
 
-            _reportCrash = New ReportCrash("5v22h1sh@anonaddy.me") With {
-                .Silent = True,
-                .ShowScreenshotTab = True,
-                .IncludeScreenshot = False,
-                .AnalyzeWithDoctorDump = True,
-                .DoctorDumpSettings = New DoctorDumpSettings With {
-                    .ApplicationID = New Guid("59d4eea9-54b4-4d62-aa42-c85141e4aa7b"),
-                    .OpenReportInBrowser = True
-                }
-            }
-
-            _reportCrash.RetryFailedReports()
-
-            If IO.File.Exists("updater.exe") Then
-                SearchForProcessAndKillIt("updater.exe", False)
-                IO.File.Delete("updater.exe")
-                If IO.File.Exists("updater.pdb") Then IO.File.Delete("updater.pdb")
+            If IO.File.Exists(strPathOfUpdaterEXE) Then
+                SearchForProcessAndKillIt(strPathOfUpdaterEXE, True)
+                IO.File.Delete(strPathOfUpdaterEXE)
+                If IO.File.Exists(strPathOfUpdaterPDB) Then IO.File.Delete(strPathOfUpdaterPDB)
             End If
 
             If Application.CommandLineArgs.Count = 1 Then
@@ -70,18 +52,6 @@ Namespace My
                     Process.GetCurrentProcess.Kill()
                 End If
             End If
-        End Sub
-
-        Public Sub SendReport(exception As Exception, Optional developerMessage As String = "")
-            _reportCrash.DeveloperMessage = developerMessage
-            _reportCrash.Silent = False
-            _reportCrash.Send(exception)
-        End Sub
-
-        Public Sub SendReportSilently(exception As Exception, Optional developerMessage As String = "")
-            _reportCrash.DeveloperMessage = developerMessage
-            _reportCrash.Silent = True
-            _reportCrash.Send(exception)
         End Sub
     End Class
 End Namespace
