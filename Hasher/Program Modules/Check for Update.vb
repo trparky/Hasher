@@ -259,12 +259,24 @@ Namespace checkForUpdates
             End If
         End Function
 
+        Private Shared Function CanWePing(hostName As String, Optional timeoutMilliseconds As Integer = 3000) As Boolean
+            If String.IsNullOrWhiteSpace(hostName) Then
+                Throw New ArgumentException("A hostname or IP address is required.", NameOf(hostName))
+            End If
+
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(timeoutMilliseconds)
+
+            Using ping As New Net.NetworkInformation.Ping()
+                Return ping.Send(hostName, timeoutMilliseconds).Status = System.Net.NetworkInformation.IPStatus.Success
+            End Using
+        End Function
+
         Public Sub CheckForUpdates(Optional boolShowMessageBox As Boolean = True)
             windowObject.Invoke(Sub()
                                     windowObject.btnCheckForUpdates.Enabled = False
                                 End Sub)
 
-            If Not My.Computer.Network.IsAvailable Then
+            If Not CanWePing("1.1.1.1", 3000) Then
                 windowObject.Invoke(Sub() MsgBox("No Internet connection detected.", MsgBoxStyle.Information, strMessageBoxTitleText))
             Else
                 Try
