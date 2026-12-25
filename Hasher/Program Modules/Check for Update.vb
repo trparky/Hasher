@@ -163,14 +163,6 @@ Namespace checkForUpdates
         Private Sub DownloadAndPerformUpdate()
             Try
                 Dim httpHelper As HttpHelper = CreateNewHTTPHelperObject()
-
-                Dim strProgramTag As String = GetLatestVersionFromTagOnGitHub(strGitHubRepoName, False)
-
-                If String.IsNullOrWhiteSpace(strProgramTag) Then
-                    windowObject.Invoke(Sub() MsgBox("Failed to retrieve the latest version information. Update process aborted.", MsgBoxStyle.Critical, strMessageBoxTitleText))
-                    Exit Sub
-                End If
-
                 Dim strUpdaterURL As String = $"https://github.com/trparky/{strTomsUpdaterGitHubRepoName}/releases/latest/download/updater.exe"
                 Dim updaterSHA256URL As String = $"{strUpdaterURL}.sha2"
 
