@@ -58,7 +58,6 @@ jobs:
           $mainVersion = "$major.$minor"
 
           $publishDir = Join-Path $env:GITHUB_WORKSPACE 'Publish_FrameworkDependent'
-          Remove-Item -Path (Join-Path $publishDir "createdump.exe")
           $zipPath = Join-Path $env:GITHUB_WORKSPACE "Hasher.zip"
 
           [System.IO.Compression.ZipFile]::CreateFromDirectory($publishDir, $zipPath, [System.IO.Compression.CompressionLevel]::Optimal, $false)
