@@ -1495,7 +1495,6 @@ Public Class Form1
                                            longTotalFiles = verifyHashesListFiles.Rows.Count
 
                                            MyInvoke(Sub()
-                                                        verifyHashesListFiles.BeginEdit(True)
                                                         verifyHashesListFiles.SuspendLayout()
                                                     End Sub, verifyHashesListFiles)
 
@@ -1582,7 +1581,6 @@ Public Class Form1
                                            Next
 
                                            MyInvoke(Sub()
-                                                        verifyHashesListFiles.EndEdit()
                                                         verifyHashesListFiles.ResumeLayout()
                                                     End Sub, verifyHashesListFiles)
 
