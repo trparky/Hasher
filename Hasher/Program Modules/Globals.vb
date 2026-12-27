@@ -1,4 +1,5 @@
 ﻿Imports System.Collections.ObjectModel
+Imports System.Media
 Imports System.Security.Principal
 
 Public Module Globals
@@ -9,8 +10,35 @@ Public Module Globals
     Public byteRoundPercentages As Byte = My.Settings.roundPercentages
     Public Const DoubleCRLF As String = vbCrLf & vbCrLf
     Public boolAbortThread As Boolean = False
-    Public strEXEPath As String = Process.GetCurrentProcess.MainModule.FileName
+    Public strEXEPath As String = Environment.ProcessPath
     Public strPathToConfigBackupFile As String = IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "hasher_config_backup.json")
+
+    Public Function ShowOpenWindowsExplorerDialog(parentForm As Form1, strFileName As String, strChecksumType As String) As TaskDialogButton
+        Dim page As New TaskDialogPage With {
+                .Caption = "Hasher",
+                .Heading = "Your hash results have been written to disk.",
+                .Text = $"File Name: {strFileName}{vbCrLf}Checksum Type: {strChecksumType}{vbCrLf}{vbCrLf}Do you want to open Windows Explorer to the location of the checksum file?",
+                .SizeToContent = True,
+                .Icon = New TaskDialogIcon(SystemIcons.Question),
+                .Buttons = New TaskDialogButtonCollection From {
+                    TaskDialogButton.Yes,
+                    TaskDialogButton.No
+                },
+                .DefaultButton = TaskDialogButton.No,
+                .Verification = New TaskDialogVerificationCheckBox With {
+                    .Text = "Ask Every Time?",
+                    .Checked = Not My.Settings.boolOpenInExplorer
+                }
+            }
+
+        SystemSounds.Exclamation.Play()
+        Dim result As TaskDialogButton = TaskDialog.ShowDialog(page)
+
+        parentForm.chkOpenInExplorer.Checked = Not page.Verification.Checked
+        My.Settings.boolOpenInExplorer = Not page.Verification.Checked
+
+        Return result
+    End Function
 
     Public Sub WriteFileAtomically(path As String, contents As String)
         Dim tmpPath As String = path & ".tmp"
