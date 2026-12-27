@@ -729,12 +729,14 @@ Public Class Form1
     End Sub
 
     Private Function ShowHashFileWrittenWindow(BoolAskUserOpenInExplorer As Boolean, fileName As String, checksumtype As HashAlgorithmName) As MsgBoxResult
-        Dim strMessage As String = If(BoolAskUserOpenInExplorer, "Do you want to open Windows Explorer to the location of the checksum file?", "Windows Explorer will now open to the location of the checksum file.")
+        If BoolAskUserOpenInExplorer AndAlso ShowOpenWindowsExplorerDialog(Me, fileName, ConvertChecksumTypeToString(checksumtype)) = TaskDialogButton.Yes Then
+            Return MsgBoxResult.Yes
+        ElseIf Not BoolAskUserOpenInExplorer Then
+            MsgBox("Windows Explorer will now open to the location of the checksum file.", MsgBoxStyle.Information, "Hasher")
+            Return MsgBoxResult.Yes
+        End If
 
-        Dim OpenExplorer As New OpenExplorer(fileName, ConvertChecksumTypeToString(checksumtype), strMessage, BoolAskUserOpenInExplorer, Me) With {.StartPosition = FormStartPosition.CenterParent}
-        OpenExplorer.ShowDialog(Me)
-
-        Return OpenExplorer.DialogResult
+        Return MsgBoxResult.No
     End Function
 
     Private Function ConvertChecksumTypeToString(checksumType As HashAlgorithmName) As String
@@ -935,7 +937,7 @@ Public Class Form1
         Dim intN As Integer
 
         While intTotalRead < intCount
-            intN = Await namedPipe.ReadAsync(byteArrayBuffer, intTotalRead, intCount - intTotalRead)
+            intN = Await namedPipe.ReadAsync(byteArrayBuffer.AsMemory(intTotalRead, intCount - intTotalRead))
 
             If intN = 0 Then Exit While ' Pipe closed.
 
