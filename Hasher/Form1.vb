@@ -65,6 +65,11 @@ Public Class Form1
             Return Invoke(showMessage)
         End If
 
+        If WindowState = FormWindowState.Minimized Then WindowState = FormWindowState.Normal
+
+        BringToFront()
+        Activate()
+
         Return MessageBox.Show(Me, message, title, buttons, icon)
     End Function
 
