@@ -66,20 +66,6 @@ Namespace checkForUpdates
             End If
         End Function
 
-        Private Shared Function ExtractFileFromZIPFile(ByRef memoryStream As MemoryStream, fileToExtract As String, fileToWriteExtractedFileTo As String) As Boolean
-            Try
-                Using zipFileObject As New Compression.ZipArchive(memoryStream, Compression.ZipArchiveMode.Read)
-                    Using fileStream As New FileStream(fileToWriteExtractedFileTo, FileMode.Create)
-                        zipFileObject.GetEntry(fileToExtract).Open().CopyTo(fileStream)
-                        Return True ' Extraction of file was successful, return True.
-                    End Using
-                End Using
-                Return False ' Something went wrong, return False.
-            Catch ex As Exception
-                Return False ' Something went wrong, return False.
-            End Try
-        End Function
-
         Private Shared Function CanWriteToFolder(folderPath As String) As Boolean
             ' We make sure we get valid folder path by taking off the leading slash.
             If folderPath.EndsWith("\"c) Then folderPath = folderPath.Substring(0, folderPath.Length - 1)
