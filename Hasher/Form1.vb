@@ -59,13 +59,13 @@ Public Class Form1
     Private ReadOnly PFSenseHashLineParser As New System.Text.RegularExpressions.Regex("SHA256 \((?<filename>.+)\) = (?<checksum>.+)", System.Text.RegularExpressions.RegexOptions.Compiled + System.Text.RegularExpressions.RegexOptions.IgnoreCase)
     Private ReadOnly HashFileWithNoFilename As New System.Text.RegularExpressions.Regex("(?<checksum>[0-9a-f]{32,128})", System.Text.RegularExpressions.RegexOptions.Compiled + System.Text.RegularExpressions.RegexOptions.IgnoreCase)
 
-    Private Function ShowMessageBoxOnUIThread(message As String, style As MsgBoxStyle, title As String) As MsgBoxResult
+    Private Function ShowMessageBoxOnUIThread(message As String, buttons As MessageBoxButtons, icon As MessageBoxIcon, title As String) As DialogResult
         If InvokeRequired Then
-            Dim showMessage As Func(Of MsgBoxResult) = Function() ShowMessageBoxOnUIThread(message, style, title)
+            Dim showMessage As Func(Of DialogResult) = Function() ShowMessageBoxOnUIThread(message, buttons, icon, title)
             Return Invoke(showMessage)
         End If
 
-        Return MsgBox(message, style, title)
+        Return MessageBox.Show(Me, message, title, buttons, icon)
     End Function
 
     Private Function FindFileInListFilesList(strFileName As String) As Boolean
@@ -477,9 +477,9 @@ Public Class Form1
                                                         workingThread = Nothing
 
                                                         If longErroredFiles = 0 Then
-                                                            ShowMessageBoxOnUIThread($"Completed in {TimespanToHMS(myStopWatch.Elapsed)}.", MsgBoxStyle.Information, strMessageBoxTitleText)
+                                                            ShowMessageBoxOnUIThread($"Completed in {TimespanToHMS(myStopWatch.Elapsed)}.", MessageBoxButtons.OK, MessageBoxIcon.Information, strMessageBoxTitleText)
                                                         Else
-                                                            ShowMessageBoxOnUIThread($"Completed in {TimespanToHMS(myStopWatch.Elapsed)}.{DoubleCRLF}{MyToString(longErroredFiles)} {If(longErroredFiles = 1, "file", "files")} experienced a general I/O error while processing.", MsgBoxStyle.Information, strMessageBoxTitleText)
+                                                            ShowMessageBoxOnUIThread($"Completed in {TimespanToHMS(myStopWatch.Elapsed)}.{DoubleCRLF}{MyToString(longErroredFiles)} {If(longErroredFiles = 1, "file", "files")} experienced a general I/O error while processing.", MessageBoxButtons.OK, MessageBoxIcon.Information, strMessageBoxTitleText)
                                                         End If
                                                     End Sub, Me)
                                        Catch ex As MyThreadAbortException
@@ -504,7 +504,7 @@ Public Class Form1
 
                                                         boolBackgroundThreadWorking = False
                                                         workingThread = Nothing
-                                                        If Not boolClosingWindow Then ShowMessageBoxOnUIThread("Processing aborted.", MsgBoxStyle.Information, strMessageBoxTitleText)
+                                                        If Not boolClosingWindow Then ShowMessageBoxOnUIThread("Processing aborted.", MessageBoxButtons.OK, MessageBoxIcon.Information, strMessageBoxTitleText)
                                                     End Sub, Me)
                                        Finally
                                            boolAbortThread = False
@@ -1636,7 +1636,7 @@ Public Class Form1
                                                         sbMessageBoxText.AppendLine()
                                                         sbMessageBoxText.AppendLine($"Processing completed in {TimespanToHMS(myStopWatch.Elapsed)}.")
 
-                                                        ShowMessageBoxOnUIThread(sbMessageBoxText.ToString.Trim, MsgBoxStyle.Information, strMessageBoxTitleText)
+                                                        ShowMessageBoxOnUIThread(sbMessageBoxText.ToString.Trim, MessageBoxButtons.OK, MessageBoxIcon.Information, strMessageBoxTitleText)
                                                     End Sub, Me)
 
                                            boolBackgroundThreadWorking = False
@@ -1662,9 +1662,9 @@ Public Class Form1
                                                         workingThread = Nothing
 
                                                         If ex.GetType = GetType(ThreadAbortException) And Not boolClosingWindow Then
-                                                            ShowMessageBoxOnUIThread("Processing aborted.", MsgBoxStyle.Information, strMessageBoxTitleText)
+                                                            ShowMessageBoxOnUIThread("Processing aborted.", MessageBoxButtons.OK, MessageBoxIcon.Information, strMessageBoxTitleText)
                                                         ElseIf ex.GetType = GetType(UnauthorizedAccessException) Then
-                                                            ShowMessageBoxOnUIThread($"Unable to access data, an Unauthorized Access Exception has occurred.{DoubleCRLF}Check to see if you have access to the data in question.{vbCrLf}{vbCrLf}{ex.Message}", MsgBoxStyle.Critical, strMessageBoxTitleText)
+                                                            ShowMessageBoxOnUIThread($"Unable to access data, an Unauthorized Access Exception has occurred.{DoubleCRLF}Check to see if you have access to the data in question.{vbCrLf}{vbCrLf}{ex.Message}", MessageBoxButtons.OK, MessageBoxIcon.Error, strMessageBoxTitleText)
                                                         End If
                                                     End Sub, Me)
                                        Finally
@@ -2029,17 +2029,17 @@ Public Class Form1
                                                             If strChecksum1.Equals(strChecksum2, StringComparison.OrdinalIgnoreCase) Then
                                                                 pictureBoxCompareFiles.Image = My.Resources.good_check
                                                                 ToolTip.SetToolTip(pictureBoxCompareFiles, "Both files are the same.")
-                                                                ShowMessageBoxOnUIThread($"Both files are the same.{DoubleCRLF}Processing completed in {TimespanToHMS(myStopWatch.Elapsed)}.", MsgBoxStyle.Information, strMessageBoxTitleText)
+                                                                ShowMessageBoxOnUIThread($"Both files are the same.{DoubleCRLF}Processing completed in {TimespanToHMS(myStopWatch.Elapsed)}.", MessageBoxButtons.OK, MessageBoxIcon.Information, strMessageBoxTitleText)
                                                             Else
                                                                 pictureBoxCompareFiles.Image = My.Resources.bad_check
                                                                 ToolTip.SetToolTip(pictureBoxCompareFiles, "The two files don't match.")
-                                                                ShowMessageBoxOnUIThread($"The two files don't match.{DoubleCRLF}Processing completed in {TimespanToHMS(myStopWatch.Elapsed)}.", MsgBoxStyle.Critical, strMessageBoxTitleText)
+                                                                ShowMessageBoxOnUIThread($"The two files don't match.{DoubleCRLF}Processing completed in {TimespanToHMS(myStopWatch.Elapsed)}.", MessageBoxButtons.OK, MessageBoxIcon.Error, strMessageBoxTitleText)
                                                             End If
                                                         Else
                                                             If boolAbortThread AndAlso Not boolClosingWindow Then
-                                                                ShowMessageBoxOnUIThread("Processing aborted.", MsgBoxStyle.Information, strMessageBoxTitleText)
+                                                                ShowMessageBoxOnUIThread("Processing aborted.", MessageBoxButtons.OK, MessageBoxIcon.Information, strMessageBoxTitleText)
                                                             Else
-                                                                ShowMessageBoxOnUIThread("There was an error while calculating the checksum.", MsgBoxStyle.Critical, strMessageBoxTitleText)
+                                                                ShowMessageBoxOnUIThread("There was an error while calculating the checksum.", MessageBoxButtons.OK, MessageBoxIcon.Error, strMessageBoxTitleText)
                                                             End If
                                                         End If
 
