@@ -9,7 +9,7 @@ Public Module Globals
     Public byteRoundPercentages As Byte = My.Settings.roundPercentages
     Public Const DoubleCRLF As String = vbCrLf & vbCrLf
     Public boolAbortThread As Boolean = False
-    Public strEXEPath As String = Process.GetCurrentProcess.MainModule.FileName
+    Public strEXEPath As String = Environment.ProcessPath
     Public strPathToConfigBackupFile As String = IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "hasher_config_backup.json")
 
     Public Sub WriteFileAtomically(path As String, contents As String)
