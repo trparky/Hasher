@@ -3291,7 +3291,7 @@ Public Class Form1
                                                  ' Now we do a quick check to see if the suffix we are looking for is even in the data we got back from the web, if it's not,
                                                  ' then we can just tell the user that their password has not been found in breaches and exit the routine early. This
                                                  ' is a quick check to avoid having to do more processing on the data we got back from the web if we don't have to.
-                                                 If Not strWebData.CaseInsensitiveContains(strSuffixToMatch & ":") Then
+                                                 If Not strWebData.Contains(strSuffixToMatch & ":", StringComparison.OrdinalIgnoreCase) Then
                                                      ' The password was not found in breaches, let's let the user know that good news.
                                                      MyInvoke(Sub() MsgBox($"Your password has not been found in the HaveIBeenPwned.com database.{DoubleCRLF}Congratulations!", MsgBoxStyle.Information, strMessageBoxTitleText), Me)
 
