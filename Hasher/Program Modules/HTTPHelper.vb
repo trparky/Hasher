@@ -207,7 +207,7 @@ Public Delegate Sub CustomErrorHandlerDelegate(ex As Exception, thisInstance As 
 
 ''' <summary>Allows you to easily POST and upload files to a remote HTTP server without you, the programmer, knowing anything about how it all works. This class does it all for you. It handles adding a User Agent String, additional HTTP Request Headers, string data to your HTTP POST data, and files to be uploaded in the HTTP POST data.</summary>
 Public Class HttpHelper
-    Private Const classVersion As String = "1.359"
+    Private Const classVersion As String = "1.360"
 
     Private strUserAgentString As String = Nothing
     Private boolUseProxy As Boolean = False
@@ -1240,6 +1240,10 @@ Public Class HttpHelper
             End Using
         Catch ex As Exception
             Using errorResponse As Net.WebResponse = TryCast(ex, Net.WebException)?.Response
+                If errorResponse IsNot Nothing Then
+                    httpResponseHeaders = errorResponse.Headers
+                End If
+
                 If ex.GetType.Equals(GetType(Threading.ThreadAbortException)) Then
                     httpWebRequest?.Abort()
                     Return False
@@ -1358,6 +1362,10 @@ Public Class HttpHelper
             End Using
         Catch ex As Exception
             Using errorResponse As Net.WebResponse = TryCast(ex, Net.WebException)?.Response
+                If errorResponse IsNot Nothing Then
+                    httpResponseHeaders = errorResponse.Headers
+                End If
+
                 If ex.GetType.Equals(GetType(Threading.ThreadAbortException)) Then
                     httpWebRequest?.Abort()
                 End If
