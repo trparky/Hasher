@@ -15,10 +15,6 @@ Namespace checkForUpdates
 
         Public ReadOnly versionInfo As New Version(Application.ProductVersion)
         Public ReadOnly strDisplayVersionString As String = $"{versionInfo.Major}.{versionInfo.Minor} Build {versionInfo.Build}"
-
-        Sub New()
-            If File.Exists("tom") Then strDisplayVersionString &= $" (Update {versionInfo.Revision})"
-        End Sub
     End Module
 
     Class CheckForUpdatesClass
