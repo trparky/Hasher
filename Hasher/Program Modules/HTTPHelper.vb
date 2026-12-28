@@ -258,7 +258,7 @@ Public Class HttpHelper
     ''' <summary>Sets the size of the download buffer to hold data in memory during the downloading of a file. The default is 8192 bytes or 8 KBs.</summary>
     Public WriteOnly Property SetDownloadBufferSize As Integer
         Set(value As Integer)
-            If value <= 0 Then Throw New ArgumentOutOfRangeException(NameOf(value))
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value)
             intDownloadBufferSize = value - 1
         End Set
     End Property
