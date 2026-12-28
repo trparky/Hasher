@@ -91,8 +91,8 @@ Namespace FastDirectoryEnumerator
         End Function
 
         Function EnumerateFiles(path As String, searchPattern As String, searchOption As SearchOption) As IEnumerable(Of FileData)
-            If path Is Nothing Then Throw New ArgumentNullException("path")
-            If searchPattern Is Nothing Then Throw New ArgumentNullException("searchPattern")
+            ArgumentNullException.ThrowIfNull(path)
+            ArgumentNullException.ThrowIfNull(searchPattern)
             If searchOption <> SearchOption.TopDirectoryOnly AndAlso searchOption <> SearchOption.AllDirectories Then Throw New ArgumentOutOfRangeException("searchOption")
 
             Dim fullPath As String = IO.Path.GetFullPath(path)
