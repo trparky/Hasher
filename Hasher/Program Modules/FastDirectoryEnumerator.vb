@@ -91,8 +91,8 @@ Namespace FastDirectoryEnumerator
         End Function
 
         Function EnumerateFiles(path As String, searchPattern As String, searchOption As SearchOption) As IEnumerable(Of FileData)
-            If path Is Nothing Then Throw New ArgumentNullException("path")
-            If searchPattern Is Nothing Then Throw New ArgumentNullException("searchPattern")
+            ArgumentNullException.ThrowIfNull(path)
+            ArgumentNullException.ThrowIfNull(searchPattern)
             If searchOption <> SearchOption.TopDirectoryOnly AndAlso searchOption <> SearchOption.AllDirectories Then Throw New ArgumentOutOfRangeException("searchOption")
 
             Dim fullPath As String = IO.Path.GetFullPath(path)
@@ -205,7 +205,7 @@ Namespace FastDirectoryEnumerator
                         Catch
                         End Try
                     End If
-                    If m_currentContext.SubdirectoriesToProcess IsNot Nothing AndAlso m_currentContext.SubdirectoriesToProcess.Any() Then
+                    If m_currentContext.SubdirectoriesToProcess IsNot Nothing AndAlso m_currentContext.SubdirectoriesToProcess.Count <> 0 Then
                         Dim subDir As String = m_currentContext.SubdirectoriesToProcess.Pop()
                         m_contextStack.Push(m_currentContext)
                         m_path = subDir
@@ -213,7 +213,7 @@ Namespace FastDirectoryEnumerator
                         m_currentContext = New SearchContext(m_path)
                         flag = MoveNext()
                         Return flag
-                    ElseIf m_contextStack.Any() Then
+                    ElseIf m_contextStack.Count <> 0 Then
                         m_currentContext = m_contextStack.Pop()
                         m_path = m_currentContext.Path
                         If m_hndFindFile IsNot Nothing Then

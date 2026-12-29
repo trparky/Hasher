@@ -21,7 +21,7 @@ Namespace FileAssociation
             selectedKey = selectedKey.OpenSubKey("Shell\Verify with Hasher\command", True)
 
             If selectedKey IsNot Nothing Then
-                If Not selectedKey.GetValue("", Nothing).ToString.CaseInsensitiveContains("hasher.exe") Then
+                If Not selectedKey.GetValue("", Nothing).ToString.Contains("hasher.exe", StringComparison.OrdinalIgnoreCase) Then
                     selectedKey.SetValue("", $"""{application}"" --hashfile=""%1""", RegistryValueKind.ExpandString)
                 End If
             End If

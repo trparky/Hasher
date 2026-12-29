@@ -1,10 +1,11 @@
 Imports System.Buffers
 Imports System.ComponentModel
 Imports System.IO.Pipes
+Imports System.Media
 Imports System.Reflection
 Imports System.Security.Cryptography
-Imports System.Threading
 Imports System.Text
+Imports System.Threading
 
 Public Class Form1
     Private Const strWaitingToBeProcessed As String = "Waiting to be processed..."
@@ -1607,43 +1608,43 @@ Public Class Form1
                                                         Text = strWindowTitle
                                                         verifyHashesListFiles.Size = New Size(verifyHashesListFiles.Size.Width, verifyHashesListFiles.Size.Height + 72)
 
-                                                        Dim sbMessageBoxText As New System.Text.StringBuilder
 
-                                                        If longFilesThatWereNotFound = 0 And longFilesThatDidNotPassVerification = 0 Then
-                                                            If longFilesThatPassedVerification = longTotalFiles Then
-                                                                If longTotalFiles = 1 Then
-                                                                    sbMessageBoxText.AppendLine("Processing of hash file complete. The one file in the hash file has passed verification.")
-                                                                Else
-                                                                    sbMessageBoxText.AppendLine($"Processing of hash file complete. All {MyToString(longTotalFiles)} files have passed verification.")
-                                                                End If
-                                                            Else
-                                                                If longFilesThatDidNotPassVerification <> 0 Then btnRetestFailedFiles.Visible = True
-                                                                sbMessageBoxText.AppendLine($"Processing of hash file complete. {MyToString(longFilesThatPassedVerification)} out of {MyToString(longTotalFiles)} {If(longTotalFiles = 1, "file", "files")} passed verification, {MyToString(longFilesThatDidNotPassVerification)} {If(longFilesThatDidNotPassVerification = 1, "file", "files")} didn't pass verification.")
-                                                            End If
+                                                        Dim hasIssues As Boolean = longFilesThatWereNotFound > 0 OrElse longFilesThatDidNotPassVerification > 0
+                                                        btnRetestFailedFiles.Visible = hasIssues
+
+                                                        Dim page As New TaskDialogPage With {
+                                                            .Caption = "Hasher",
+                                                            .Heading = "Processing of hash file complete.",
+                                                            .SizeToContent = True,
+                                                            .Icon = TaskDialogIcon.Information,
+                                                            .Buttons = New TaskDialogButtonCollection From {
+                                                                TaskDialogButton.OK
+                                                            }
+                                                        }
+
+                                                        If Not hasIssues AndAlso longFilesThatPassedVerification = longTotalFiles Then
+                                                            page.Text = If(longTotalFiles = 1, "The one file in the hash file has passed verification.", $"All {MyToString(longTotalFiles)} files have passed verification.")
                                                         Else
-                                                            sbMessageBoxText.AppendLine("Processing of hash file complete.")
-                                                            sbMessageBoxText.AppendLine()
-                                                            btnRetestFailedFiles.Visible = True
+                                                            page.Heading = "Verification complete with issues."
+                                                            page.Icon = TaskDialogIcon.Warning
 
-                                                            If longFilesThatPassedVerification = longTotalFiles Then
-                                                                sbMessageBoxText.AppendLine($"All files have passed verification. Unfortunately, {MyToString(longFilesThatWereNotFound)} {If(longFilesThatWereNotFound = 1, "file", "files")} were not found.")
-                                                            Else
-                                                                If longFilesThatDidNotPassVerification <> 0 Then btnRetestFailedFiles.Visible = True
-
-                                                                If longFilesThatPassedVerification = 0 Then
-                                                                    sbMessageBoxText.Append($"None of the files out of {MyToString(longTotalFiles)} {If(longTotalFiles = 1, "file", "files")} passed verification. ")
-                                                                Else
-                                                                    longTotalFiles -= longFilesThatWereNotFound
-                                                                    sbMessageBoxText.Append($"Not all of the files passed verification, only {MyToString(longFilesThatPassedVerification)} out of {MyToString(longTotalFiles)} {If(longTotalFiles = 1, "file", "files")} passed verification.")
-                                                                End If
-                                                                sbMessageBoxText.AppendLine($" Unfortunately, {MyToString(longFilesThatWereNotFound)} {If(longFilesThatWereNotFound = 1, "file was", "files were")} not found.")
-                                                            End If
+                                                            page.Text = String.Join(vbCrLf, {
+                                                                                    $"Total Files: {MyToString(longTotalFiles)}",
+                                                                                    $"Passed Verification: {MyToString(longFilesThatPassedVerification)}",
+                                                                                    $"Failed Verification: {MyToString(longFilesThatDidNotPassVerification)}",
+                                                                                    $"Files Not Found: {MyToString(longFilesThatWereNotFound)}"
+                                                                        })
                                                         End If
 
-                                                        sbMessageBoxText.AppendLine()
-                                                        sbMessageBoxText.AppendLine($"Processing completed in {TimespanToHMS(myStopWatch.Elapsed)}.")
+                                                        page.Footnote = $"Processing completed in {TimespanToHMS(myStopWatch.Elapsed)}."
 
-                                                        ShowMessageBoxOnUIThread(sbMessageBoxText.ToString.Trim, MessageBoxButtons.OK, MessageBoxIcon.Information, strMessageBoxTitleText)
+                                                        If page.Icon Is TaskDialogIcon.Warning Then
+                                                            SystemSounds.Exclamation.Play()
+                                                        Else
+                                                            SystemSounds.Asterisk.Play()
+                                                        End If
+
+                                                        TaskDialog.ShowDialog(page)
                                                     End Sub, Me)
 
                                            boolBackgroundThreadWorking = False
@@ -1810,7 +1811,7 @@ Public Class Form1
         If (e.TabPageIndex = TabNumberSettingsTab Or e.TabPageIndex = TabNumberWelcomeTab) AndAlso intCurrentlyActiveTab <> TabNumberNull AndAlso Not TabControl1.TabPages(intCurrentlyActiveTab).Text.Contains("Currently Active") Then
             TabControl1.TabPages(intCurrentlyActiveTab).Text &= " (Currently Active)"
         ElseIf e.TabPageIndex = intCurrentlyActiveTab AndAlso TabControl1.TabPages(intCurrentlyActiveTab).Text.Contains("Currently Active") Then
-            Dim strNewTabText As String = TabControl1.TabPages(intCurrentlyActiveTab).Text.Replace(" (Currently Active)", "")
+            Dim strNewTabText As String = TabControl1.TabPages(intCurrentlyActiveTab).Text.Replace(" (Currently Active)", "", StringComparison.OrdinalIgnoreCase)
             TabControl1.TabPages(intCurrentlyActiveTab).Text = strNewTabText
         End If
 
@@ -3291,7 +3292,7 @@ Public Class Form1
                                                  ' Now we do a quick check to see if the suffix we are looking for is even in the data we got back from the web, if it's not,
                                                  ' then we can just tell the user that their password has not been found in breaches and exit the routine early. This
                                                  ' is a quick check to avoid having to do more processing on the data we got back from the web if we don't have to.
-                                                 If Not strWebData.CaseInsensitiveContains(strSuffixToMatch & ":") Then
+                                                 If Not strWebData.Contains(strSuffixToMatch & ":", StringComparison.OrdinalIgnoreCase) Then
                                                      ' The password was not found in breaches, let's let the user know that good news.
                                                      MyInvoke(Sub() MsgBox($"Your password has not been found in the HaveIBeenPwned.com database.{DoubleCRLF}Congratulations!", MsgBoxStyle.Information, strMessageBoxTitleText), Me)
 
