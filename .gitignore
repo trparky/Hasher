@@ -367,3 +367,4 @@ FodyWeavers.xsd
 *.lnk
 *.ps1
 *.txt
+!CrashReporter.NET.pdb
